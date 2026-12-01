@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Video Deep Dive (23 Min) — How Westlake Works</title>
+  <meta name="description" content="An interactive 23-minute narrated, animated systems-engineering video explaining how Westlake runs unmodified Android apps natively on OpenHarmony.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="video.css">
+</head>
+<body class="video-page">
+  <header class="video-topbar">
+    <div class="video-topbar-inner">
+      <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
+        <a class="brand" href="index.html" style="color:#f8fafc;">
+          <span class="brand-mark">WL</span>
+          <span data-i18n="brand.title">How Westlake Works</span>
+        </a>
+        <span class="badge bridge" data-i18n="vid.badge">Interactive Narrated Video · 10 Chapters</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <button class="vbtn" id="langToggle" type="button" aria-label="Switch language">中文 / EN</button>
+        <a class="vbtn" href="index.html" data-i18n="vid.backGuide">← Written Interactive Guide</a>
+        <a class="vbtn primary" id="mp4DownloadLink" data-i18n="vid.downloadMp4" href="https://github.com/a2hlab/westlake-guide/releases/download/v1.0/westlake-architecture-deep-dive.mp4" target="_blank" rel="noopener">↓ Download 720p MP4</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="video-shell">
+    <!-- Left Column: Cinema Stage + Controls + Metadata -->
+    <div>
+      <div class="cinema-card" id="cinemaCard">
+        <div class="stage-wrap" id="stageWrap">
+          <canvas id="cinemaCanvas" width="1280" height="720"></canvas>
+
+          <!-- Top-of-Stage Live Interactive HUD -->
+          <div class="stage-overlay-top">
+            <div class="stage-ch-pill" id="stageChapterPill">
+              <span class="dot bridge" id="stageChapterDot"></span>
+              <span id="stageChapterLabel">Ch 01 · Why It Works</span>
+            </div>
+            <div class="stage-live-controls" id="stageLiveControls"></div>
+          </div>
+
+          <!-- Synchronized Live Captions -->
+          <div class="caption-box" id="captionBox">
+            <span class="caption-text" id="captionText" data-i18n="vid.captionInit">Click Play to start the 23-minute narrated interactive architecture deep dive.</span>
+          </div>
+
+          <!-- Initial Center Play Button -->
+          <div class="center-play" id="centerPlay" role="button" tabindex="0" aria-label="Play interactive video">
+            <div class="play-orb">▶</div>
+            <div style="text-align:center; max-width:560px; padding:0 1rem;">
+              <div style="font-weight:800; font-size:1.25rem; color:#fff;" data-i18n="vid.centerTitle">How Westlake Works — Interactive Systems Video</div>
+              <div class="mono" style="font-size:0.8rem; color:#cbd5e1; margin-top:0.3rem;" id="centerDurationHint">23:20 · Neural Voiceover · 60 FPS Live Interactive Canvas · 4 Checkpoints</div>
+            </div>
+          </div>
+
+          <!-- Interactive Checkpoint Modal -->
+          <div class="checkpoint-overlay" id="checkpointOverlay" role="dialog" aria-modal="true" aria-labelledby="cpQuestion">
+            <div class="checkpoint-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
+                <span class="badge warn" data-i18n="vid.cpBadge">Interactive Checkpoint</span>
+                <button class="vbtn" id="cpSkipBtn" data-i18n="vid.cpSkip" type="button">Skip &amp; Resume →</button>
+              </div>
+              <h3 id="cpQuestion" style="margin:0 0 0.85rem; font-size:1.05rem; color:#f8fafc;"></h3>
+              <div id="cpOptions"></div>
+              <div id="cpFeedback" class="callout android" style="display:none; margin-top:0.75rem; background:#131c31; color:#e2e8f0;"></div>
+              <div style="margin-top:0.9rem; display:flex; justify-content:flex-end;">
+                <button class="vbtn primary" id="cpContinueBtn" data-i18n="vid.cpContinue" type="button" style="display:none;">Continue Video →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transport Controls -->
+        <div class="transport">
+          <div class="scrubber-wrap" id="scrubberWrap" role="slider" aria-label="Video timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="scrubber-tooltip" id="scrubberTooltip">00:00</div>
+            <div class="scrubber-track" id="scrubberTrack">
+              <div class="scrubber-segments" id="scrubberSegments"></div>
+              <div class="scrubber-fill" id="scrubberFill"></div>
+              <div id="scrubberMarkers"></div>
+              <div class="scrubber-knob" id="scrubberKnob"></div>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div class="controls-left">
+              <button class="vbtn primary" id="playPauseBtn" type="button">▶ Play</button>
+              <button class="vbtn" id="back15Btn" type="button" title="Back 15s (Left Arrow)">↺ 15s</button>
+              <button class="vbtn" id="fwd15Btn" type="button" title="Forward 15s (Right Arrow)">15s ↻</button>
+              <span class="time-readout" id="timeReadout">00:00 / 23:20</span>
+            </div>
+            <div class="controls-right">
+              <button class="vbtn on" id="interactiveModeBtn" type="button" title="Toggle interactive pause checkpoints">◆ Quizzes: ON</button>
+              <button class="vbtn on" id="ccBtn" type="button" title="Toggle captions (C)">CC</button>
+              <button class="vbtn" id="speedBtn" type="button" title="Cycle playback speed">1.0x</button>
+              <button class="vbtn" id="muteBtn" type="button" title="Mute (M)">🔊</button>
+              <input class="vol-slider" id="volSlider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+              <button class="vbtn" id="fsBtn" type="button" title="Fullscreen (F)">⛶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Chapter Summary & Interaction Hint -->
+      <div class="cinema-meta">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.45rem;">
+          <h1 id="metaChapterTitle" style="margin:0; font-size:1.18rem; color:#f8fafc;">How Westlake Works — Systems Architecture Deep Dive</h1>
+          <span class="mono" style="font-size:0.76rem; color:#94a3b8;" data-i18n="vid.shortcuts">Shortcuts: Space Play/Pause · ←/→ ±15s · C Captions · F Fullscreen</span>
+        </div>
+        <p id="metaChapterHint" style="margin:0; font-size:0.9rem; color:#cbd5e1;" data-i18n-html="vid.hint">
+          <strong>Interactive tip:</strong> Click controls in the top-right corner of the video stage—or click directly on diagram nodes inside the video—to pause and experiment with ABI memory layouts, signal-handler deadlocks, zero-copy GPU swapchains, SocketBinder IPC, and OH 7.0 / Android 17 upgrades at any moment.
+        </p>
+      </div>
+    </div>
+
+    <!-- Right Column: Chapters & Synchronized Transcript -->
+    <aside class="side-panel" aria-label="Chapters and Transcript">
+      <div class="side-tabs">
+        <button class="side-tab active" data-stab="chapters" data-i18n="vid.tabChapters" type="button">Chapters (10)</button>
+        <button class="side-tab" data-stab="transcript" data-i18n="vid.tabTranscript" type="button">Synced Transcript</button>
+      </div>
+      <div class="side-scroll" id="chaptersPane"></div>
+      <div class="side-scroll" id="transcriptPane" style="display:none;">
+        <input class="transcript-search" id="transcriptSearch" type="search" data-i18n-placeholder="vid.searchPh" placeholder="Search narration (e.g. sigaction, DMA-BUF, OH 7.0)...">
+        <div id="transcriptList"></div>
+      </div>
+    </aside>
+  </main>
+
+  <audio id="narrationAudio" preload="metadata"></audio>
+  <script src="video-data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="i18n-video.js"></script>
+  <script src="video-player.js"></script>
+</body>
+</html>

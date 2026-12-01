@@ -15,71 +15,78 @@
     <div class="topbar-inner">
       <a class="brand" href="#top">
         <span class="brand-mark">WL</span>
-        <span>How Westlake Works</span>
+        <span data-i18n="brand.title">How Westlake Works</span>
       </a>
       <nav class="nav-links" aria-label="Chapters">
-        <a href="#big-idea">1. Why It Works</a>
-        <a href="#stack">2. Full Stack</a>
-        <a href="#lifecycle">3. Tap to Frame</a>
-        <a href="#abi">4. Bionic vs musl</a>
-        <a href="#graphics">5. GPU Pipeline</a>
-        <a href="#ipc">6. SocketBinder</a>
-        <a href="#upgrades">7. OH7 &amp; A17</a>
-        <a href="#verification">8. Verification</a>
-        <a href="#simulator">9. App Simulator</a>
+        <a href="#big-idea" data-i18n="nav.c1">1. Why It Works</a>
+        <a href="#stack" data-i18n="nav.c2">2. Full Stack</a>
+        <a href="#lifecycle" data-i18n="nav.c3">3. Tap to Frame</a>
+        <a href="#abi" data-i18n="nav.c4">4. Bionic vs musl</a>
+        <a href="#graphics" data-i18n="nav.c5">5. GPU Pipeline</a>
+        <a href="#ipc" data-i18n="nav.c6">6. SocketBinder &amp; GMS</a>
+        <a href="#upgrades" data-i18n="nav.c7">7. OH7 &amp; A17</a>
+        <a href="#verification" data-i18n="nav.c8">8. Verification</a>
+        <a href="#simulator" data-i18n="nav.c9">9. App Simulator</a>
       </nav>
-      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle color theme">
-        <span id="themeIcon">☾</span>
-        <span id="themeLabel">Dark</span>
-      </button>
+      <div style="display:flex; align-items:center; gap:0.45rem; flex-shrink:0;">
+        <a class="btn btn-primary" href="video.html" data-i18n="nav.videoBtn" style="text-decoration:none; padding:0.38rem 0.72rem; font-size:0.8rem;">▶ 23-Min Video</a>
+        <button class="theme-btn" id="langToggle" type="button" aria-label="Switch language">中文 / EN</button>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">☾</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- Hero -->
   <section class="hero" id="top">
     <div class="container">
-      <span class="eyebrow">Interactive Systems Architecture Guide</span>
-      <h1>
+      <span class="eyebrow" data-i18n="hero.eyebrow">Interactive Systems Architecture Guide</span>
+      <h1 data-i18n-html="hero.h1">
         How <span class="accent-android">Unmodified Android Apps</span> Run Natively on
         <span class="accent-oh">OpenHarmony</span> — With Zero VM
       </h1>
-      <p class="hero-lead">
+      <p class="hero-lead" data-i18n-html="hero.lead">
         Android and OpenHarmony have different app runtimes, different C libraries (<strong>Bionic</strong> vs. <strong>musl</strong>), different IPC mechanisms, and different window managers. Yet both run on the same <strong>ARM64 CPU</strong> and the same <strong>Linux kernel</strong>. This interactive guide explains how Westlake bridges the two userlands—byte by byte, syscall by syscall, and frame by frame.
       </p>
 
-      <div class="legend-bar" aria-label="Diagram color legend">
-        <span class="pill"><span class="dot android"></span>Android / Bionic Domain</span>
-        <span class="pill"><span class="dot bridge"></span>Westlake Translation Layer</span>
-        <span class="pill"><span class="dot oh"></span>OpenHarmony / musl Domain</span>
-        <span class="pill"><span class="dot kernel"></span>Shared Linux ARM64 Kernel</span>
-        <span class="pill"><span class="dot danger"></span>ABI Mismatch / Hazard</span>
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin: 0 0 1.4rem;">
+        <a class="btn btn-primary" href="video.html" data-i18n="hero.ctaVideo" style="text-decoration:none; padding:0.62rem 1.15rem; font-size:0.92rem;">▶ Watch 23-Min Interactive Narrated Video</a>
+        <a class="btn" href="#big-idea" data-i18n="hero.ctaExplore" style="text-decoration:none; padding:0.62rem 1.05rem; font-size:0.92rem;">Explore Written Interactive Labs ↓</a>
       </div>
 
-      <div class="status-note">
-        <strong>Architecture scope note:</strong> This guide explains both Westlake's implemented runtime foundations (AOSP 15 ART on OH, managed OH AppMgr launch, HWUI/EGL/OHAudio/SocketBinder bridges) and its target architectural blueprints (<strong>ADR-0010</strong> dual-domain Bionic loader, <strong>ADR-0011</strong> single-authority launcher &amp; ownership model, and <strong>ADR-0012</strong> contract-driven verification). Proposed blueprint components are labeled clearly throughout.
+      <div class="legend-bar" aria-label="Diagram color legend">
+        <span class="pill"><span class="dot android"></span><span data-i18n="legend.android">Android / Bionic Domain</span></span>
+        <span class="pill"><span class="dot bridge"></span><span data-i18n="legend.bridge">Westlake Translation Layer</span></span>
+        <span class="pill"><span class="dot oh"></span><span data-i18n="legend.oh">OpenHarmony / musl Domain</span></span>
+        <span class="pill"><span class="dot kernel"></span><span data-i18n="legend.kernel">Shared Linux ARM64 Kernel</span></span>
+        <span class="pill"><span class="dot danger"></span><span data-i18n="legend.danger">ABI Mismatch / Hazard</span></span>
+      </div>
+
+      <div class="status-note" data-i18n-html="hero.scope">
+        <strong>Architecture scope note:</strong> This guide explains both Westlake's implemented runtime foundations (AOSP 15 ART on OH, managed OH AppMgr launch, HWUI/EGL/OHAudio/SocketBinder bridges) and its target architectural blueprints (<strong>ADR-0011</strong> dual-domain Bionic loader, <strong>ADR-0012</strong> single-authority launcher &amp; ownership model, <strong>ADR-0010</strong> unified function + contract verification, and <strong>ADR-0013</strong> Android 16/17 upgrade strategy). Proposed blueprint components are labeled clearly throughout.
       </div>
     </div>
   </section>
 
   <main>
-    <!-- ====================================================================
-         CHAPTER 1: THE BIG SECRET — ONE KERNEL, TWO USERLANDS
-         ==================================================================== -->
+    <!-- CHAPTER 1 -->
     <section class="chapter" id="big-idea">
       <div class="container">
-        <div class="chapter-num">Chapter 01 · First Principles</div>
-        <h2>Wait—How Can This Work at All?</h2>
-        <p class="chapter-intro">
+        <div class="chapter-num" data-i18n="ch1.num">Chapter 01 · First Principles</div>
+        <h2 data-i18n="ch1.title">Wait—How Can This Work at All?</h2>
+        <p class="chapter-intro" data-i18n-html="ch1.intro">
           When engineers first hear "run Android APKs on OpenHarmony," they usually assume either a heavy virtual machine or a separate Linux container. Westlake takes a third route—closer in spirit to <strong>Wine / Proton</strong> on Linux, except even cleaner because the CPU architecture (ARM64) and OS kernel (Linux) are already identical.
         </p>
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Interactive Comparison · Three Ways to Run Foreign Apps</div>
+            <div class="card-title" data-i18n="ch1.cardTitle">Interactive Comparison · Three Ways to Run Foreign Apps</div>
             <div class="seg-group" role="tablist" aria-label="Architecture approach">
-              <button class="seg-btn" data-approach="vm" type="button">A. Virtual Machine</button>
-              <button class="seg-btn" data-approach="container" type="button">B. Container (Waydroid)</button>
-              <button class="seg-btn active bridge" data-approach="westlake" type="button">C. Westlake (Native)</button>
+              <button class="seg-btn" data-approach="vm" data-i18n="ch1.tabVm" type="button">A. Virtual Machine</button>
+              <button class="seg-btn" data-approach="container" data-i18n="ch1.tabContainer" type="button">B. Container (Waydroid)</button>
+              <button class="seg-btn active bridge" data-approach="westlake" data-i18n="ch1.tabWestlake" type="button">C. Westlake (Native)</button>
             </div>
           </div>
           <div class="card-body">
@@ -98,16 +105,16 @@
 
         <div class="grid-2" style="margin-top: 1.35rem;">
           <div class="mini-card">
-            <span class="badge kernel" style="margin-bottom: 0.45rem;">Shared Natively (Zero Translation)</span>
-            <h4>What Android &amp; OpenHarmony Already Have in Common</h4>
-            <p>
+            <span class="badge kernel" data-i18n="ch1.sharedBadge" style="margin-bottom: 0.45rem;">Shared Natively (Zero Translation)</span>
+            <h4 data-i18n="ch1.sharedTitle">What Android &amp; OpenHarmony Already Have in Common</h4>
+            <p data-i18n-html="ch1.sharedP">
               <strong>ARM64 (AArch64) instructions</strong> execute directly on the CPU. <strong>Linux syscalls</strong> (<code>openat</code>, <code>read</code>, <code>write</code>, <code>mmap</code>, <code>futex</code>, <code>epoll</code>, <code>socket</code>, <code>rt_sigaction</code>), <strong>file descriptors</strong>, <strong><code>errno</code> numbers (1–133)</strong>, <strong>DMA-BUF GPU memory</strong>, and <strong>kernel threads</strong> are identical underneath.
             </p>
           </div>
           <div class="mini-card">
-            <span class="badge bridge" style="margin-bottom: 0.45rem;">Bridged by Westlake</span>
-            <h4>What Actually Differs in Userspace</h4>
-            <p>
+            <span class="badge bridge" data-i18n="ch1.bridgedBadge" style="margin-bottom: 0.45rem;">Bridged by Westlake</span>
+            <h4 data-i18n="ch1.bridgedTitle">What Actually Differs in Userspace</h4>
+            <p data-i18n-html="ch1.bridgedP">
               <strong>App runtime:</strong> ART (DEX bytecode) vs. ArkTS. <strong>C/C++ ABI:</strong> Bionic + <code>std::__ndk1</code> vs. OH musl + <code>std::__h</code>. <strong>IPC:</strong> Android Binder vs. OH IPC/Samgr. <strong>Display &amp; Lifecycle:</strong> Activity/SurfaceFlinger vs. OH AppMgr/SceneSessionManager/RenderService. <strong>System APIs:</strong> Android SDK/NDK vs. OH Kits.
             </p>
           </div>
@@ -115,21 +122,19 @@
       </div>
     </section>
 
-    <!-- ====================================================================
-         CHAPTER 2: INTERACTIVE ARCHITECTURE STACK EXPLORER
-         ==================================================================== -->
+    <!-- CHAPTER 2 -->
     <section class="chapter" id="stack">
       <div class="container">
-        <div class="chapter-num">Chapter 02 · System Map</div>
-        <h2>Inside a Westlake App Process: The 6-Layer Stack</h2>
-        <p class="chapter-intro">
+        <div class="chapter-num" data-i18n="ch2.num">Chapter 02 · System Map</div>
+        <h2 data-i18n="ch2.title">Inside a Westlake App Process: The 6-Layer Stack</h2>
+        <p class="chapter-intro" data-i18n="ch2.intro">
           Click any layer below to inspect what runs there, which ABI it speaks, and how data crosses into the layers above and below it. Notice how an Android app becomes a real OpenHarmony OS process managed by OH's own kernel and system services.
         </p>
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Interactive Stack Explorer · Click a Layer to Inspect</div>
-            <span class="badge bridge">1 OH Process · 2 Cleanly Separated ELF Domains</span>
+            <div class="card-title" data-i18n="ch2.cardTitle">Interactive Stack Explorer · Click a Layer to Inspect</div>
+            <span class="badge bridge" data-i18n="ch2.cardBadge">1 OH Process · 2 Cleanly Separated ELF Domains</span>
           </div>
           <div class="card-body">
             <div class="grid-split">
@@ -141,24 +146,22 @@
       </div>
     </section>
 
-    <!-- ====================================================================
-         CHAPTER 3: LIFE OF A TAP — LAUNCH & OWNERSHIP MODEL (ADR-0011)
-         ==================================================================== -->
+    <!-- CHAPTER 3 -->
     <section class="chapter" id="lifecycle">
       <div class="container">
-        <div class="chapter-num">Chapter 03 · Process Lifecycle &amp; Isolation (ADR-0008 + ADR-0011)</div>
-        <h2>Life of a Tap: From Home Icon to First Android Frame</h2>
-        <p class="chapter-intro">
-          When you tap an Android app icon on an OpenHarmony home screen, OpenHarmony's <strong>AppMgr</strong> treats the APK as a real registered OH bundle—assigning it its own kernel UID, OH AccessToken, and window session—while routing process creation to Westlake's single-authority spawner <code>appspawn-x</code>. Step through all 7 phases below.
+        <div class="chapter-num" data-i18n="ch3.num">Chapter 03 · Process Lifecycle &amp; Isolation (ADR-0008 + ADR-0012)</div>
+        <h2 data-i18n="ch3.title">Life of a Tap: From Home Icon to First Android Frame</h2>
+        <p class="chapter-intro" data-i18n="ch3.intro">
+          When you tap an Android app icon on an OpenHarmony home screen, OpenHarmony's AppMgr treats the APK as a real registered OH bundle—assigning it its own kernel UID, OH AccessToken, and window session—while routing process creation to Westlake's single-authority spawner appspawn-x. Step through all 7 phases below.
         </p>
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Animated Launch Sequence · 7-Stage Simulator</div>
+            <div class="card-title" data-i18n="ch3.cardTitle">Animated Launch Sequence · 7-Stage Simulator</div>
             <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-              <button class="btn" id="tapPrev" type="button">← Prev</button>
+              <button class="btn" id="tapPrev" data-i18n="ch3.prev" type="button">← Prev</button>
               <button class="btn btn-primary" id="tapPlay" type="button">▶ Play Animation</button>
-              <button class="btn" id="tapNext" type="button">Next →</button>
+              <button class="btn" id="tapNext" data-i18n="ch3.next" type="button">Next →</button>
             </div>
           </div>
           <div class="card-body">
@@ -177,43 +180,43 @@
 
         <div class="card" style="margin-top: 1.35rem;">
           <div class="card-header">
-            <div class="card-title">Privilege-Separated Ownership Model (ADR-0011 Target Blueprint)</div>
-            <span class="badge android">Root Never Executes App-Writable Files</span>
+            <div class="card-title" data-i18n="ch3.ownTitle">Privilege-Separated Ownership Model (ADR-0012 Target Blueprint)</div>
+            <span class="badge android" data-i18n="ch3.ownBadge">Root Never Executes App-Writable Files</span>
           </div>
           <div class="card-body" style="padding: 0; overflow-x: auto;">
             <table class="clean-table">
               <thead>
                 <tr>
-                  <th>Asset</th>
-                  <th>Owner &amp; Mode</th>
-                  <th>Who Can Write</th>
-                  <th>Why It Matters</th>
+                  <th data-i18n="ch3.thAsset">Asset</th>
+                  <th data-i18n="ch3.thOwner">Owner &amp; Mode</th>
+                  <th data-i18n="ch3.thWriter">Who Can Write</th>
+                  <th data-i18n="ch3.thWhy">Why It Matters</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Shared Westlake Runtime</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">appspawn-x, ART, libwl_bionic_loader, JARs</span></td>
+                  <td data-i18n-html="ch3.r1Asset"><strong>Shared Westlake Runtime (APEX-like)</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">appspawn-x, ART, libwl_bionic_loader, JARs</span></td>
                   <td><code>root:root</code><br><code>0755 / 0555</code></td>
-                  <td>System image only</td>
-                  <td>Single immutable copy shared across all apps in page cache; apps cannot tamper with launcher or runtime code.</td>
+                  <td data-i18n-html="ch3.r1Writer">Signed root updater (1 active + rollback)</td>
+                  <td data-i18n-html="ch3.r1Why">Single immutable copy shared across all apps in page cache; decouples framework updates from firmware OTAs while keeping root off app-writable paths.</td>
                 </tr>
                 <tr>
-                  <td><strong>Declarative App Registry</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">registry/&lt;pkg&gt;.json, package-uids</span></td>
+                  <td data-i18n-html="ch3.r2Asset"><strong>Declarative App Registry</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">registry/&lt;pkg&gt;.json, package-uids</span></td>
                   <td><code>root:root</code><br><code>0700 / 0600</code></td>
-                  <td><code>westlake_installd</code> only</td>
-                  <td>Zero generated shell scripts. Stores verified APK signing certs, declared processes, and stable UIDs for <code>appspawn-x</code>.</td>
+                  <td data-i18n-html="ch3.r2Writer"><code>westlake_installd</code> only</td>
+                  <td data-i18n-html="ch3.r2Why">Zero generated shell scripts. Stores verified APK certs, declared processes, and UIDs; apps query packages via a <code>&lt;queries&gt;</code>-aware RPC.</td>
                 </tr>
                 <tr>
-                  <td><strong>Installed APKs &amp; Splits</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">apks/&lt;pkg&gt;/&lt;ver-sha&gt;/base.apk</span></td>
+                  <td data-i18n-html="ch3.r3Asset"><strong>Installed APKs, Splits &amp; Extracted .so</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">apks/&lt;pkg&gt;/&lt;ver-sha&gt;/base.apk, lib/arm64/</span></td>
                   <td><code>root:root</code><br><code>0755 / 0644</code></td>
-                  <td><code>westlake_installd</code> (atomic version swap)</td>
-                  <td>Immutable &amp; SELinux-labeled: apps can directly <code>mmap()</code> native <code>.so</code>s out of the APK without copying or risking crash-uninstall.</td>
+                  <td data-i18n-html="ch3.r3Writer"><code>westlake_installd</code> (atomic swap)</td>
+                  <td data-i18n-html="ch3.r3Why">Immutable &amp; read-only: supports direct APK <code>mmap()</code> and satisfies Android 17 Safer Native DCL read-only <code>.so</code> rules.</td>
                 </tr>
                 <tr>
-                  <td><strong>App Private Sandbox Data</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">files/, databases/, shared_prefs/, stderr.log</span></td>
+                  <td data-i18n-html="ch3.r4Asset"><strong>App Private Sandbox Data</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">files/, databases/, shared_prefs/, stderr.log</span></td>
                   <td><code>app_uid:app_uid</code><br><code>0700 / 0600</code></td>
-                  <td>That app UID only</td>
-                  <td>Isolated via per-app mount namespace, DAC, OH AccessToken, and native fail-closed seccomp; never executed by root.</td>
+                  <td data-i18n-html="ch3.r4Writer">That app UID only</td>
+                  <td data-i18n-html="ch3.r4Why">Isolated via per-app mount namespace, DAC, OH AccessToken, and OH-baseline native seccomp; never executed by root.</td>
                 </tr>
               </tbody>
             </table>
@@ -222,21 +225,19 @@
       </div>
     </section>
 
-    <!-- ====================================================================
-         CHAPTER 4: BIONIC vs MUSL ABI DISPARITY LAB (ADR-0010)
-         ==================================================================== -->
+    <!-- CHAPTER 4 -->
     <section class="chapter" id="abi">
       <div class="container">
-        <div class="chapter-num">Chapter 04 · The Core Systems Challenge (ADR-0010)</div>
-        <h2>Bionic vs. musl: Why Native Code Crashes—and How Dual-Domain Loading Guarantees 100% Accuracy</h2>
-        <p class="chapter-intro">
+        <div class="chapter-num" data-i18n="ch4.num">Chapter 04 · The Core Systems Challenge (ADR-0011)</div>
+        <h2 data-i18n="ch4.title">Bionic vs. musl: Why Native Code Crashes—and How Dual-Domain Loading Eliminates Caller Guessing</h2>
+        <p class="chapter-intro" data-i18n-html="ch4.intro">
           Java/DEX code runs inside ART, which Westlake compiles for OH musl. The hardest problem in the entire system is <strong>precompiled ARM64 C/C++ native libraries (<code>.so</code> files)</strong> bundled inside Android APKs. They were compiled against Android's <strong>Bionic</strong> C library headers, while OpenHarmony's OS surface provides <strong>musl</strong>. Same function names—completely different byte layouts in RAM.
         </p>
 
-        <!-- LAB 4A: Byte-Level Memory Visualizer -->
+        <!-- LAB 4A -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Lab 4A · Byte-Level ABI Clash Visualizer</div>
+            <div class="card-title" data-i18n="ch4.labATitle">Lab 4A · Byte-Level ABI Clash Visualizer</div>
             <div class="seg-group" id="abiStructTabs" role="tablist">
               <button class="seg-btn active danger" data-struct="sigaction" type="button">sigaction / sigset_t</button>
               <button class="seg-btn" data-struct="addrinfo" type="button">struct addrinfo</button>
@@ -248,8 +249,8 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.1rem;">
               <p id="abiStructSummary" style="margin:0; font-size:0.93rem; color:var(--ink-2); max-width:680px;"></p>
               <div style="display:flex; gap:0.45rem;">
-                <button class="btn btn-danger" id="abiSimNaive" type="button">💥 Simulate Naive Call</button>
-                <button class="btn btn-android" id="abiSimBridge" type="button">✓ With Bionic Bridge</button>
+                <button class="btn btn-danger" id="abiSimNaive" data-i18n="ch4.simNaive" type="button">💥 Simulate Naive Call</button>
+                <button class="btn btn-android" id="abiSimBridge" data-i18n="ch4.simBridge" type="button">✓ With Bionic Bridge</button>
               </div>
             </div>
             <div id="abiMemoryCanvas"></div>
@@ -257,13 +258,13 @@
           </div>
         </div>
 
-        <!-- LAB 4B: LD_PRELOAD Guessing vs Dual-Domain Loader -->
+        <!-- LAB 4B -->
         <div class="card" style="margin-top: 1.35rem;">
           <div class="card-header">
-            <div class="card-title">Lab 4B · Why <code>LD_PRELOAD</code> Guessing Breaks vs. ADR-0010 Dual-Domain Loader</div>
+            <div class="card-title" data-i18n-html="ch4.labBTitle">Lab 4B · Why <code>LD_PRELOAD</code> Guessing Breaks vs. ADR-0011 Dual-Domain Loader</div>
             <div class="seg-group" id="loaderModeTabs">
-              <button class="seg-btn" data-lmode="preload" type="button">Naive: Shared ld-musl + LD_PRELOAD</button>
-              <button class="seg-btn active android" data-lmode="dual" type="button">ADR-0010: Dual-Domain Bionic Loader</button>
+              <button class="seg-btn" data-lmode="preload" data-i18n="ch4.labBPreload" type="button">Naive: Shared ld-musl + LD_PRELOAD</button>
+              <button class="seg-btn active android" data-lmode="dual" data-i18n="ch4.labBDual" type="button">ADR-0011: Dual-Domain Bionic Loader</button>
             </div>
           </div>
           <div class="card-body">
@@ -275,40 +276,40 @@
         <!-- The 6 Shared-Process Invariants -->
         <div class="card" style="margin-top: 1.35rem;">
           <div class="card-header">
-            <div class="card-title">How Two C ABIs Coexist Peacefully in One Process: The 6 Invariants</div>
-            <span class="badge bridge">100% Build-Verified via ABI Parity Matrix</span>
+            <div class="card-title" data-i18n="ch4.invTitle">How Two C ABIs Coexist Peacefully in One Process: The 6 Invariants</div>
+            <span class="badge bridge" data-i18n="ch4.invBadge">Build-Verified via ABI Parity Matrix</span>
           </div>
           <div class="card-body">
             <div class="grid-3">
               <div class="mini-card">
-                <span class="badge bridge">1. Threads &amp; TLS</span>
-                <h4 style="margin-top:0.45rem;">Unified <code>tpidr_el0</code> + Dual TLS</h4>
-                <p><code>pthread_create</code> delegates to OH musl so every thread has one kernel TID. Dynamic TLS (<code>TLSDESC</code>) uses a per-thread DTV via one musl <code>pthread_key_t</code>; static TLS (<code>DF_STATIC_TLS</code>) carves from a 64 KB <code>initial-exec</code> arena inside musl's static TLS block.</p>
+                <span class="badge bridge" data-i18n="ch4.inv1Badge">1. Threads &amp; TLS</span>
+                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv1H">Unified <code>tpidr_el0</code> + Dual TLS</h4>
+                <p data-i18n-html="ch4.inv1P"><code>pthread_create</code> delegates to OH musl so every thread has one kernel TID. Dynamic TLS (<code>TLSDESC</code>) uses a per-thread DTV via one musl <code>pthread_key_t</code> with an isolated 128-key pool; static TLS (<code>DF_STATIC_TLS</code>) carves from a corpus-measured <code>initial-exec</code> arena.</p>
               </div>
               <div class="mini-card">
-                <span class="badge android">2. Synchronization</span>
-                <h4 style="margin-top:0.45rem;">Pure-<code>futex</code> AOSP Bionic</h4>
-                <p>Rather than wrapping musl mutexes in leaky side tables, Westlake compiles AOSP 15 Bionic's own <code>futex(2)</code> mutex/cond/rwlock/once code (~1,200 LOC) directly into <code>libbionic_bridge</code>—zero leaks and 100% layout parity.</p>
+                <span class="badge android" data-i18n="ch4.inv2Badge">2. Synchronization</span>
+                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv2H">Ported Pure-<code>futex</code> AOSP Bionic</h4>
+                <p data-i18n-html="ch4.inv2P">Rather than wrapping musl mutexes in leaky side tables, Westlake ports AOSP 15 Bionic's own <code>futex(2)</code> pthread code (~2,438 LOC, adapting <code>__get_thread()</code> to a bridge TLS record) directly into <code>libbionic_bridge</code>—zero leaks and exact Bionic layout parity.</p>
               </div>
               <div class="mini-card">
-                <span class="badge oh">3. Signals &amp; setjmp</span>
-                <h4 style="margin-top:0.45rem;">Async-Signal-Safe Bridge</h4>
-                <p>Linux ARM64 kernel signal structs are identical. <code>libbionic_bridge</code> converts 8 B ↔ 128 B signal masks with pure stack math (zero <code>dladdr</code>, zero locks) and routes through ART's thread-safe <code>sigchain</code>.</p>
+                <span class="badge oh" data-i18n="ch4.inv3Badge">3. Signals &amp; setjmp</span>
+                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv3H">Async-Signal-Safe Bridge</h4>
+                <p data-i18n-html="ch4.inv3P">Linux ARM64 kernel signal structs are identical. <code>libbionic_bridge</code> converts 8 B ↔ 128 B signal masks with pure stack math (zero <code>dladdr</code>, zero locks) and routes through ART's thread-safe <code>sigchain</code>.</p>
               </div>
               <div class="mini-card">
-                <span class="badge kernel">4. Heap, FDs &amp; stdio</span>
-                <h4 style="margin-top:0.45rem;">One Heap, One <code>errno</code>, Bionic <code>stdio</code></h4>
-                <p><code>malloc/free</code> share OH's allocator; kernel FDs and ARM64 <code>errno</code> numbers are identical (<code>__errno()</code> returns musl's <code>__errno_location()</code>). AOSP's OpenBSD <code>stdio</code> runs directly over Linux FDs, covering every <code>__sF</code>/<code>FILE*</code> API.</p>
+                <span class="badge kernel" data-i18n="ch4.inv4Badge">4. Heap, FDs &amp; stdio</span>
+                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv4H">One Heap, One <code>errno</code>, OpenBSD <code>stdio</code> &amp; Globals</h4>
+                <p data-i18n-html="ch4.inv4P"><code>malloc/free</code> share OH's allocator; kernel FDs and ARM64 <code>errno</code> match (<code>__errno()</code> returns musl's <code>__errno_location()</code>). AOSP OpenBSD <code>stdio</code> runs over Linux FDs, and shared globals like <code>environ</code> stay single-instance across domains.</p>
               </div>
               <div class="mini-card">
-                <span class="badge bridge">5. DNS &amp; Properties</span>
-                <h4 style="margin-top:0.45rem;">OH NetManager Policy, Bionic Layout</h4>
-                <p><code>libbionic_bridge</code> translates hints into OH musl's <code>getaddrinfo()</code> so OH DNS policy applies, then always returns and frees Bionic-layout <code>addrinfo</code> across every Android DSO.</p>
+                <span class="badge bridge" data-i18n="ch4.inv5Badge">5. DNS &amp; Properties</span>
+                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv5H">OH NetManager Policy, Bionic Layout</h4>
+                <p data-i18n-html="ch4.inv5P"><code>libbionic_bridge</code> translates hints into OH musl's <code>getaddrinfo()</code> so OH DNS policy applies, then always returns and frees Bionic-layout <code>addrinfo</code> across every Android DSO.</p>
               </div>
               <div class="mini-card">
-                <span class="badge android">6. Two-Faced NDK</span>
-                <h4 style="margin-top:0.45rem;">Strict Android Top / OH Bottom</h4>
-                <p>Every NDK bridge (<code>libnativewindow</code>, <code>libEGL</code>, <code>libaaudio</code>, <code>libOpenSLES</code>, <code>libvulkan</code>) exposes exact Android 15 NDK types on top and translates cleanly to OH public C APIs underneath—never casting raw structs across the line.</p>
+                <span class="badge android" data-i18n="ch4.inv6Badge">6. Two-Faced NDK</span>
+                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv6H">Strict Android Top / OH Bottom</h4>
+                <p data-i18n-html="ch4.inv6P">Every NDK bridge (<code>libnativewindow</code>, <code>libEGL</code>, <code>libGLESv1_CM/v3</code>, <code>libvulkan</code>, <code>libaaudio</code>, <code>libOpenSLES</code>, <code>libicu</code>—generated from NDK <code>.map.txt</code> &amp; Khronos XML) translates cleanly to OH public C APIs underneath.</p>
               </div>
             </div>
           </div>
@@ -316,27 +317,25 @@
       </div>
     </section>
 
-    <!-- ====================================================================
-         CHAPTER 5: ZERO-COPY GRAPHICS & SURFACE PIPELINE
-         ==================================================================== -->
+    <!-- CHAPTER 5 -->
     <section class="chapter" id="graphics">
       <div class="container">
-        <div class="chapter-num">Chapter 05 · Graphics &amp; Compositing</div>
-        <h2>Zero-Copy Pixels: How Android Graphics Hit an OpenHarmony Display</h2>
-        <p class="chapter-intro">
+        <div class="chapter-num" data-i18n="ch5.num">Chapter 05 · Graphics &amp; Compositing</div>
+        <h2 data-i18n="ch5.title">Zero-Copy Pixels: How Android Graphics Hit an OpenHarmony Display</h2>
+        <p class="chapter-intro" data-i18n-html="ch5.intro">
           Why don't Android apps run at 5 FPS under Westlake? Because <strong>no pixels are copied between Android and OpenHarmony</strong>. Both Android's <code>ANativeWindow</code>/<code>AHardwareBuffer</code> and OpenHarmony's <code>OHNativeWindow</code>/<code>OH_NativeBuffer</code> are thin userspace handles pointing to the exact same kernel GPU memory (<code>DMA-BUF</code>). Westlake translates the buffer metadata and hands the GPU sync-fence FD straight to OH's <code>RenderService</code>.
         </p>
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Interactive GPU Swapchain Simulator</div>
+            <div class="card-title" data-i18n="ch5.cardTitle">Interactive GPU Swapchain Simulator</div>
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
               <div class="seg-group" id="gpuModeTabs">
-                <button class="seg-btn active android" data-gmode="hwui" type="button">UI App (HWUI/Skia)</button>
-                <button class="seg-btn" data-gmode="vulkan" type="button">3D Game (Vulkan/GLES3)</button>
-                <button class="seg-btn" data-gmode="webview" type="button">WebView (Chromium)</button>
+                <button class="seg-btn active android" data-gmode="hwui" data-i18n="ch5.modeHwui" type="button">UI App (HWUI/Skia)</button>
+                <button class="seg-btn" data-gmode="vulkan" data-i18n="ch5.modeVulkan" type="button">3D Game (Vulkan/GLES3)</button>
+                <button class="seg-btn" data-gmode="webview" data-i18n="ch5.modeWebview" type="button">WebView (Chromium)</button>
               </div>
-              <button class="btn btn-primary" id="gpuStepBtn" type="button">Advance Frame (VSync) →</button>
+              <button class="btn btn-primary" id="gpuStepBtn" data-i18n="ch5.stepBtn" type="button">Advance Frame (VSync) →</button>
               <button class="btn" id="gpuAutoBtn" type="button">▶ Auto</button>
             </div>
           </div>
@@ -349,24 +348,23 @@
       </div>
     </section>
 
-    <!-- ====================================================================
-         CHAPTER 6: BINDER WITHOUT /dev/binder — SOCKETBINDER & PLAY SERVICES
-         ==================================================================== -->
+    <!-- CHAPTER 6 -->
     <section class="chapter" id="ipc">
       <div class="container">
-        <div class="chapter-num">Chapter 06 · Cross-Process IPC &amp; Multi-Process Apps (ADR-0001 / 0002 / 0006)</div>
-        <h2>Binder Without <code>/dev/binder</code>: <code>SocketBinder</code> &amp; Shared Play Services</h2>
-        <p class="chapter-intro">
-          Android apps expect Binder IPC for multi-process services, <code>ContentProvider</code>s, <code>PendingIntent</code>s, and Google Play Services—even though OpenHarmony's kernel doesn't expose Android's <code>/dev/binder</code> driver to apps. Westlake implements Android's <code>IBinder</code> protocol over standard Linux <code>AF_UNIX</code> sockets (<strong>SocketBinder</strong>), passing file descriptors and shared memory with kernel-enforced peer credentials.
+        <div class="chapter-num" data-i18n="ch6.num">Chapter 06 · Cross-Process IPC, Multi-Process &amp; Play Services (ADR-0001 / 0002 / 0006)</div>
+        <h2 data-i18n="ch6.title">Binder Without /dev/binder: SocketBinder &amp; Shared Play Services</h2>
+        <p class="chapter-intro" data-i18n-html="ch6.intro">
+          Android apps expect Binder IPC for multi-process services, <code>ContentProvider</code>s, <code>PendingIntent</code>s, and Google Play Services—even though OpenHarmony's kernel doesn't expose Android's <code>/dev/binder</code> driver to apps. Westlake implements Android's <code>IBinder</code> protocol over standard Linux <code>AF_UNIX</code> sockets (<strong>SocketBinder</strong>), passing file descriptors and shared memory with kernel-enforced peer credentials, and supports both <strong>shared-process microG</strong> and <strong>GrapheneOS-style Sandboxed Play</strong> over the same OS security floor.
         </p>
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Interactive IPC Flow · Watch Parcels &amp; FDs Cross Process Boundaries</div>
+            <div class="card-title" data-i18n="ch6.cardTitle">Interactive IPC &amp; Play Services · Watch Parcels, FDs &amp; GMS Tracks</div>
             <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-              <button class="btn btn-primary" data-ipc="rpc" type="button">Send Binder RPC + memfd</button>
-              <button class="btn" data-ipc="secondary" type="button">Spawn Secondary Process</button>
-              <button class="btn" data-ipc="install" type="button">Play Store Install Session</button>
+              <button class="btn btn-primary" data-ipc="rpc" data-i18n="ch6.btnRpc" type="button">Send Binder RPC + memfd</button>
+              <button class="btn" data-ipc="secondary" data-i18n="ch6.btnSec" type="button">Spawn Secondary Process</button>
+              <button class="btn" data-ipc="install" data-i18n="ch6.btnInstall" type="button">Play Store Install Session</button>
+              <button class="btn" data-ipc="gms" data-i18n="ch6.btnGms" type="button">microG vs. Sandboxed Play</button>
             </div>
           </div>
           <div class="card-body">
@@ -377,20 +375,18 @@
       </div>
     </section>
 
-    <!-- ====================================================================
-         CHAPTER 7: DUAL-BOUNDARY ISOLATION — OH 6.1 -> 7.0 & ANDROID 15 -> 17
-         ==================================================================== -->
+    <!-- CHAPTER 7 -->
     <section class="chapter" id="upgrades">
       <div class="container">
-        <div class="chapter-num">Chapter 07 · Future-Proofing Both Sides</div>
-        <h2>The Upgrade Shock Absorber: OpenHarmony 6.1 → 7.0 &amp; Android 15 → 17</h2>
-        <p class="chapter-intro">
+        <div class="chapter-num" data-i18n="ch7.num">Chapter 07 · Future-Proofing Both Sides (ADR-0013)</div>
+        <h2 data-i18n="ch7.title">The Upgrade Shock Absorber: OpenHarmony 6.1 → 7.0 &amp; Android 15 → 17</h2>
+        <p class="chapter-intro" data-i18n-html="ch7.intro">
           A common worry: <em>"Won't every Android or OpenHarmony upgrade break all our apps?"</em> Toggle both versions below to see why <strong>dual-boundary isolation</strong> keeps upgrades contained strictly inside Westlake—and why OpenHarmony firmware churn is actually the bigger shock to absorb.
         </p>
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Interactive Upgrade Simulator · Toggle Platform Versions</div>
+            <div class="card-title" data-i18n="ch7.cardTitle">Interactive Upgrade Simulator · Toggle Platform Versions</div>
             <div style="display:flex; gap:0.85rem; flex-wrap:wrap; align-items:center;">
               <div style="display:flex; align-items:center; gap:0.4rem;">
                 <span style="font-size:0.8rem; font-weight:700; color:var(--android-dark);">Android:</span>
@@ -416,44 +412,42 @@
       </div>
     </section>
 
-    <!-- ====================================================================
-         CHAPTER 8: CONTRACT-DRIVEN VERIFICATION PYRAMID (ADR-0012)
-         ==================================================================== -->
+    <!-- CHAPTER 8 -->
     <section class="chapter" id="verification">
       <div class="container">
-        <div class="chapter-num">Chapter 08 · Proving Compatibility at Scale (ADR-0012)</div>
-        <h2>How Do You Verify Compatibility Without Testing Millions of APKs?</h2>
-        <p class="chapter-intro">
-          You don't sweep millions of APKs—Google doesn't either. Millions of apps all rest on a <strong>small, finite contract</strong> (~1,300 Bionic symbols, ~15 NDK libraries, ART, Android CTS semantics, and ~15 dominant app engines). Click any layer of the verification pyramid below—or trigger the <strong>Bug-to-Contract Ratchet</strong>.
+        <div class="chapter-num" data-i18n="ch8.num">Chapter 08 · Proving Compatibility at Scale (ADR-0010)</div>
+        <h2 data-i18n="ch8.title">How Do You Verify Compatibility Without Testing Millions of APKs?</h2>
+        <p class="chapter-intro" data-i18n-html="ch8.intro">
+          You don't sweep millions of APKs manually—Google doesn't either. ADR-0010 pairs <strong>finite platform contract gates</strong> (Layers 1–2) with <strong>matrix-ordered HK1000 function journeys</strong> (Layers 3–4): journeys discover cross-component gaps and stay the primary product metric, while the <strong>Bug-to-Contract Ratchet</strong> locks every fix into permanent CI probes.
         </p>
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Interactive 4-Layer Verification Pyramid</div>
-            <button class="btn btn-primary" id="ratchetBtn" type="button">⟳ Animate Bug-to-Contract Ratchet</button>
+            <div class="card-title" data-i18n="ch8.cardTitle">Interactive 4-Layer Verification Pyramid</div>
+            <button class="btn btn-primary" id="ratchetBtn" data-i18n="ch8.ratchetBtn" type="button">⟳ Animate Bug-to-Contract Ratchet</button>
           </div>
           <div class="card-body">
             <div class="grid-split">
               <div class="pyramid-wrap" id="pyramidTiers">
                 <button class="pyr-tier pyr-4" data-tier="4" type="button">
-                  <span class="badge oh">Layer 4 · Regression Net</span>
-                  <div style="font-weight:700; margin-top:0.25rem;">Headless Smoke Net (Top 100–300 APKs)</div>
-                  <div class="mono" style="font-size:0.75rem; color:var(--muted);">Early warning + mandatory bug ratchet</div>
+                  <span class="badge oh" data-i18n="ch8.l4Badge">Layer 4 · Primary Product Metric</span>
+                  <div style="font-weight:700; margin-top:0.25rem;" data-i18n="ch8.l4Title">HK1000 Matrix-Ordered Function Journeys (device/journey.py)</div>
+                  <div class="mono" style="font-size:0.75rem; color:var(--muted);" data-i18n="ch8.l4Sub">Compared vs. stock Android 15 + mandatory bug ratchet</div>
                 </button>
                 <button class="pyr-tier pyr-3" data-tier="3" type="button">
-                  <span class="badge android">Layer 3 · Engine Coverage</span>
-                  <div style="font-weight:700; margin-top:0.25rem;">~25 Representative Engine Reference Apps</div>
-                  <div class="mono" style="font-size:0.75rem; color:var(--muted);">Compose, Flutter, Unity, WebView, GMS, Meta, WebRTC</div>
+                  <span class="badge android" data-i18n="ch8.l3Badge">Layer 3 · Cluster Fast Gate</span>
+                  <div style="font-weight:700; margin-top:0.25rem;" data-i18n="ch8.l3Title">Cluster-Derived Fast-Gate Reference Apps</div>
+                  <div class="mono" style="font-size:0.75rem; color:var(--muted);" data-i18n="ch8.l3Sub">Engines, Google sign-in, PairIP, packers, custom loaders</div>
                 </button>
                 <button class="pyr-tier pyr-2" data-tier="2" type="button">
-                  <span class="badge bridge">Layer 2 · Runtime Proof</span>
-                  <div style="font-weight:700; margin-top:0.25rem;">Upstream Conformance &amp; Security Suites</div>
-                  <div class="mono" style="font-size:0.75rem; color:var(--muted);">AOSP bionic-unit-tests, ART, dEQP, targeted CTS, red-team</div>
+                  <span class="badge bridge" data-i18n="ch8.l2Badge">Layer 2 · Runtime Proof</span>
+                  <div style="font-weight:700; margin-top:0.25rem;" data-i18n="ch8.l2Title">Upstream Conformance &amp; Security Suites</div>
+                  <div class="mono" style="font-size:0.75rem; color:var(--muted);" data-i18n="ch8.l2Sub">dEQP, libcore, curated bionic-unit-tests, red-team, selective CTS</div>
                 </button>
                 <button class="pyr-tier pyr-1 active" data-tier="1" type="button">
-                  <span class="badge kernel">Layer 1 · Build-Time Proofs (0s Device Time)</span>
-                  <div style="font-weight:700; margin-top:0.25rem;">ABI Export/Parity Gates + OH 7.0 Gate + 10k Static APK Scanner</div>
-                  <div class="mono" style="font-size:0.75rem; color:var(--muted);">100% deterministic symbol, struct, &amp; firmware verification</div>
+                  <span class="badge kernel" data-i18n="ch8.l1Badge">Layer 1 · Build-Time Proofs (0s Device Time)</span>
+                  <div style="font-weight:700; margin-top:0.25rem;" data-i18n="ch8.l1Title">NDK Export/Parity Gates + OH Behavioral Probe + scanner.py</div>
+                  <div class="mono" style="font-size:0.75rem; color:var(--muted);" data-i18n="ch8.l1Sub">Automated symbol, struct, _SC_*, behavioral host &amp; APK verification</div>
                 </button>
               </div>
               <div id="pyramidDetail" class="mini-card" style="padding:1.25rem;"></div>
@@ -464,21 +458,19 @@
       </div>
     </section>
 
-    <!-- ====================================================================
-         CHAPTER 9: INTERACTIVE "WILL MY APP RUN?" SIMULATOR
-         ==================================================================== -->
+    <!-- CHAPTER 9 -->
     <section class="chapter" id="simulator">
       <div class="container">
-        <div class="chapter-num">Chapter 09 · Mental Model Check</div>
-        <h2>Interactive Simulator: Trace Your Own App Through Westlake</h2>
-        <p class="chapter-intro">
+        <div class="chapter-num" data-i18n="ch9.num">Chapter 09 · Mental Model Check</div>
+        <h2 data-i18n="ch9.title">Interactive Simulator: Trace Your Own App Through Westlake</h2>
+        <p class="chapter-intro" data-i18n="ch9.intro">
           Pick an Android app profile below to see the exact runtime path it takes across Westlake's layers—including an honest engineering verdict on what runs natively today, what depends on OH service bridges (ADR-0009), and where hard platform ceilings exist.
         </p>
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Select an Android App Archetype</div>
-            <span class="badge kernel">Honest Engineering Boundaries</span>
+            <div class="card-title" data-i18n="ch9.cardTitle">Select an Android App Archetype</div>
+            <span class="badge kernel" data-i18n="ch9.cardBadge">Honest Engineering Boundaries</span>
           </div>
           <div class="card-body">
             <div class="profile-grid" id="profileGrid"></div>
@@ -493,23 +485,24 @@
     <div class="container">
       <div class="footer-grid">
         <div style="max-width: 640px;">
-          <strong style="color: var(--ink);">Westlake Interactive Architecture Guide</strong>
-          <p style="margin: 0.4rem 0 0;">
+          <strong style="color: var(--ink);" data-i18n="footer.title">Westlake Interactive Architecture Guide</strong>
+          <p style="margin: 0.4rem 0 0;" data-i18n="footer.desc">
             Built for systems and software engineers exploring how unmodified Android ARM64 applications can execute natively on OpenHarmony (OH 6.1 / 7.0+) without virtualization. Zero external tracking, zero external runtime dependencies.
           </p>
         </div>
         <div>
-          <strong style="color: var(--ink);">Referenced Design Milestones</strong>
+          <strong style="color: var(--ink);" data-i18n="footer.milestones">Referenced Design Milestones</strong>
           <ul style="margin: 0.4rem 0 0; padding-left: 1.15rem; line-height: 1.75;">
-            <li>ADR-0001 / 0002 / 0006: Play Services, Multi-Process, Sessions</li>
-            <li>ADR-0003 / 0008 / 0009: Identity, OH Process Model, OH Services</li>
-            <li>ADR-0010 / 0011 / 0012: Dual-Domain Bionic ABI, Single Launcher, Contract Verification</li>
+            <li data-i18n="footer.m1">ADR-0001 / 0002 / 0006: Play Services, Multi-Process, Sessions</li>
+            <li data-i18n="footer.m2">ADR-0003 / 0008 / 0009: Identity, OH Process Model, OH Services</li>
+            <li data-i18n="footer.m3">ADR-0010 / 0011 / 0012 / 0013: Function + Contract Verification, Dual-Domain ABI, Single Launcher, A16/17 Strategy</li>
           </ul>
         </div>
       </div>
     </div>
   </footer>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

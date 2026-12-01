@@ -7,6 +7,8 @@
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const isZh = () => Boolean(window.WL_I18N && window.WL_I18N.isZh());
+  const ZH = () => (window.WL_I18N ? window.WL_I18N.APP_ZH : null);
 
   /* ------------------------------------------------------------------------
      0. Theme Toggle, Scroll Progress & Active Chapter Highlight
@@ -18,7 +20,7 @@
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     themeIcon.textContent = theme === "dark" ? "☀" : "☾";
-    themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+    themeLabel.textContent = theme === "dark" ? (isZh() ? "浅色" : "Light") : (isZh() ? "深色" : "Dark");
     try { localStorage.setItem("wl-guide-theme", theme); } catch (_) {}
   }
 
@@ -155,7 +157,7 @@
         { k: "Window / AppMgr", v: "Native OH App & Window" },
         { k: "Syscall Speed", v: "100% Native ARM64" }
       ],
-      insight: "Because ARM64 CPU + Linux kernel are already shared, Westlake only bridges what actually differs in userspace: Bionic↔musl ABI (ADR-0010), Launcher/Identity (ADR-0011), SocketBinder, and OH Surface/Service adapters.",
+      insight: "Because ARM64 CPU + Linux kernel are already shared, Westlake only bridges what actually differs in userspace: Bionic↔musl ABI (ADR-0011), Launcher/Identity (ADR-0012), SocketBinder, and OH Surface/Service adapters.",
       svg: `
         <svg viewBox="0 0 600 320" role="img" aria-label="Westlake Native Integration Architecture">
           <rect x="20" y="254" width="560" height="48" rx="10" fill="var(--kernel)" />
@@ -198,8 +200,11 @@
     }
   };
 
+  let curApproach = "westlake";
   function renderApproach(key) {
-    const d = APPROACHES[key];
+    curApproach = key;
+    const base = APPROACHES[key];
+    const d = (isZh() && ZH().approaches[key]) ? Object.assign({}, base, ZH().approaches[key]) : base;
     $$("[data-approach]").forEach((b) => {
       b.classList.toggle("active", b.dataset.approach === key);
       b.classList.toggle("bridge", b.dataset.approach === key && key === "westlake");
@@ -246,11 +251,11 @@
     {
       id: "bionic",
       cls: "l-bridge",
-      badge: `<span class="badge bridge">ADR-0010 Blueprint</span>`,
+      badge: `<span class="badge bridge">ADR-0011 Blueprint</span>`,
       title: "3. Dual-Domain Bionic ABI & NDK Adapters",
       sub: "libwl_bionic_loader · libbionic_bridge · Two-Faced NDK Shims",
-      what: "Isolates every Android .so from OpenHarmony's musl dynamic linker. Maps ELF segments directly from APK FDs, handles DT_ANDROID_RELR / APS2 / IFUNCs / TLSDESC natively, provides 100% build-verified Bionic libc/pthreads/stdio/signals, and exposes two-faced NDK libraries (libnativewindow, libEGL/GLES, libvulkan, libaaudio, libOpenSLES).",
-      inContract: "100% Android 15/17 Bionic & NDK ABI (exact struct layouts, constants, and @LIBC..@LIBC_37 symbol versions).",
+      what: "Isolates every Android .so from OpenHarmony's musl dynamic linker. Maps ELF segments directly from APK FDs, handles DT_ANDROID_RELR / APS2 / IFUNCs / TLSDESC natively, provides build-verified Bionic libc/pthreads/stdio/signals (plus sysconf/shared data), and exposes two-faced NDK libraries (libnativewindow, libEGL/GLES, libvulkan, libaaudio, libOpenSLES).",
+      inContract: "Android 15/17 Bionic & NDK ABI (build-checked struct layouts, _SC_* constants, and @LIBC..@LIBC_37 symbol versions).",
       outContract: "Clean direct Linux ARM64 syscalls + unconditional C translations to OH public NDK surfaces.",
       deepLink: "#abi"
     },
@@ -260,7 +265,7 @@
       badge: `<span class="badge bridge">Westlake Host Bridges</span>`,
       title: "4. Launcher, Window, & SocketBinder Bridges",
       sub: "appspawn-x · AppSchedulerAdapter · SocketBinder · OHAudio/Camera",
-      what: "Translates Android's OS-level lifecycle and IPC contracts into OpenHarmony primitives: appspawn-x handles OH AppMgr spawn requests (ADR-0011), Window/Ability adapters connect Android Activities to OH SceneSessionManager windows, and SocketBinder delivers Android Binder IPC over AF_UNIX sockets.",
+      what: "Translates Android's OS-level lifecycle and IPC contracts into OpenHarmony primitives: appspawn-x handles OH AppMgr spawn requests (ADR-0012), Window/Ability adapters connect Android Activities to OH SceneSessionManager windows, and SocketBinder delivers Android Binder IPC over AF_UNIX sockets.",
       inContract: "Android ActivityManager, WindowManager, IBinder/Parcel, AudioTrack, MediaCodec, PackageInstaller.",
       outContract: "Isolated version-tagged C host adapters speaking OH 6.1 / 7.0 AppMgr, ISession, RenderService, and OHAudio.",
       deepLink: "#lifecycle"
@@ -289,9 +294,14 @@
     }
   ];
 
+  let curStackId = "bionic";
   function renderStack(activeId) {
+    curStackId = activeId;
+    const loc = (l) => (isZh() && ZH().stack[l.id]) ? Object.assign({}, l, ZH().stack[l.id]) : l;
     const btnWrap = $("#stackButtons");
-    btnWrap.innerHTML = STACK_LAYERS.map((l, idx) => `
+    btnWrap.innerHTML = STACK_LAYERS.map((raw, idx) => {
+      const l = loc(raw);
+      return `
       <button class="stack-layer-btn ${l.cls} ${l.id === activeId ? "active" : ""}" data-layer="${l.id}" type="button">
         <div>
           <div style="font-weight:750; font-size:0.93rem;">${l.title}</div>
@@ -299,23 +309,24 @@
         </div>
         <span style="font-weight:700; color:var(--muted);">→</span>
       </button>
-      ${idx < STACK_LAYERS.length - 1 ? `<div class="stack-connector">↕</div>` : ""}
-    `).join("");
+      ${idx < STACK_LAYERS.length - 1 ? `<div class="stack-connector">↕</div>` : ""}`;
+    }).join("");
 
-    const cur = STACK_LAYERS.find((l) => l.id === activeId) || STACK_LAYERS[0];
+    const cur = loc(STACK_LAYERS.find((l) => l.id === activeId) || STACK_LAYERS[0]);
+    const ui = isZh() ? ZH().ui : { topIf: "Top Interface (Receives)", botIf: "Bottom Interface (Talks To)", deepDive: "Jump to Deep Dive ↓" };
     $("#stackDetail").innerHTML = `
       ${cur.badge}
       <h3 style="margin: 0.6rem 0 0.45rem; font-size:1.18rem;">${cur.title}</h3>
       <p style="margin: 0 0 1rem; color:var(--ink-2); font-size:0.93rem;">${cur.what}</p>
       <div class="hud-cell" style="margin-bottom:0.65rem;">
-        <div class="hud-k">Top Interface (Receives)</div>
+        <div class="hud-k">${ui.topIf}</div>
         <div style="font-size:0.86rem; color:var(--ink); margin-top:0.2rem;">${cur.inContract}</div>
       </div>
       <div class="hud-cell" style="margin-bottom:0.95rem;">
-        <div class="hud-k">Bottom Interface (Talks To)</div>
+        <div class="hud-k">${ui.botIf}</div>
         <div style="font-size:0.86rem; color:var(--ink); margin-top:0.2rem;">${cur.outContract}</div>
       </div>
-      <a class="btn btn-primary" href="${cur.deepLink}" style="text-decoration:none;">Jump to Deep Dive ↓</a>
+      <a class="btn btn-primary" href="${cur.deepLink}" style="text-decoration:none;">${ui.deepDive}</a>
     `;
 
     $$("[data-layer]", btnWrap).forEach((b) =>
@@ -339,7 +350,7 @@
     {
       label: "2. Route Spawn",
       title: "OH AppMgr Routes Spawn Request to Single-Authority appspawn-x",
-      desc: "OH AppMgr recognizes the bundle's runtime metadata and connects to appspawn-x on CJAppSpawn. appspawn-x verifies the peer via kernel SO_PEERCRED (foundation UID + AppMgr SELinux context)—rejecting any non-AppMgr caller.",
+      desc: "OH AppMgr recognizes the bundle's ART runtime metadata (ADR-0008 product branch, retiring the test-board CJAppSpawn shortcut so Cangjie apps keep running) and connects to appspawn-x's dedicated init socket. appspawn-x verifies the peer via kernel SO_PEERCRED (foundation UID + AppMgr context).",
       activeNodes: ["appmgr", "spawner"],
       arrow: { x1: 315, y1: 72, x2: 392, y2: 72, label: "SO_PEERCRED ok" },
       hud: { pid: "spawner (root)", uid: "0 (verified)", confinement: "Peer = foundation", owner: "appspawn-x (single daemon)", window: "None yet" }
@@ -347,7 +358,7 @@
     {
       label: "3. Registry Lookup",
       title: "appspawn-x Reads Declarative Root-Owned Registry (Zero Shell Scripts)",
-      desc: "Under ADR-0011, appspawn-x reads root-owned registry/<pkg>.json (0600)—getting verified APK paths, signing certificates, declared secondary processes, and manifest permissions. No per-app spawner daemon or shell script runs.",
+      desc: "Under ADR-0012, appspawn-x reads root-owned registry/<pkg>.json (0600)—getting verified APK paths, signing certificates, declared secondary processes, and manifest permissions. No per-app spawner daemon or shell script runs.",
       activeNodes: ["spawner", "registry"],
       arrow: { x1: 472, y1: 108, x2: 472, y2: 158, label: "registry/<pkg>.json" },
       hud: { pid: "spawner (root)", uid: "BMS uid=20010042", confinement: "Verified manifest", owner: "root:root 0600 registry", window: "None yet" }
@@ -363,7 +374,7 @@
     {
       label: "5. ART + Direct mmap",
       title: "ART Boots APK & libwl_bionic_loader Directly mmaps Native .so From APK",
-      desc: "Now fully unprivileged, the child opens stderr.log (0600) in its private dir, starts Android 15 ART, attaches to OH AppMgr (AttachApplication), and maps unmodified ARM64 .so libraries straight from the read-only APK via ADR-0010's Bionic loader.",
+      desc: "Now fully unprivileged, the child opens stderr.log (0600) in its private dir, starts Android 15 ART, attaches to OH AppMgr (AttachApplication), and maps unmodified ARM64 .so libraries straight from the read-only APK via ADR-0011's Bionic loader.",
       activeNodes: ["child", "appmgr"],
       arrow: { x1: 235, y1: 168, x2: 235, y2: 108, label: "AttachApplication" },
       hud: { pid: "pid=4821", uid: "20010042 (app)", confinement: "Dual-Domain ELF active", owner: "RO APK mmap", window: "Activity creating" }
@@ -390,9 +401,10 @@
   let tapTimer = null;
 
   function renderTap() {
-    const s = TAP_STEPS[tapIdx];
+    const locStep = (st, i) => (isZh() && ZH().tapSteps[i]) ? Object.assign({}, st, ZH().tapSteps[i]) : st;
+    const s = locStep(TAP_STEPS[tapIdx], tapIdx);
     $("#tapStepPills").innerHTML = TAP_STEPS.map((st, i) => `
-      <button class="step-pill ${i === tapIdx ? "active" : i < tapIdx ? "done" : ""}" data-tap="${i}" type="button">${st.label}</button>
+      <button class="step-pill ${i === tapIdx ? "active" : i < tapIdx ? "done" : ""}" data-tap="${i}" type="button">${locStep(st, i).label}</button>
     `).join("");
 
     $$("[data-tap]").forEach((b) =>
@@ -428,7 +440,7 @@
         <g class="${nodeCls("spawner")}">
           <rect x="392" y="34" width="206" height="74" rx="10" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="2"/>
           <text x="495" y="62" text-anchor="middle" class="svg-label" font-size="12.5">appspawn-x (Single Root)</text>
-          <text x="495" y="80" text-anchor="middle" class="svg-sub">CJAppSpawn · SO_PEERCRED</text>
+          <text x="495" y="80" text-anchor="middle" class="svg-sub">AppMgr ART Socket · SO_PEERCRED</text>
           <text x="495" y="96" text-anchor="middle" class="svg-sub">No router · No run.sh</text>
         </g>
 
@@ -472,17 +484,19 @@
         <text x="${(s.arrow.x1 + s.arrow.x2) / 2}" y="${(s.arrow.y1 + s.arrow.y2) / 2 - 9}" text-anchor="middle" fill="#fff" class="mono" font-size="10" font-weight="700">${s.arrow.label}</text>
       </svg>`;
 
-    $("#tapStepBadge").textContent = `Step ${tapIdx + 1} / ${TAP_STEPS.length}`;
+    $("#tapStepBadge").textContent = isZh() ? ZH().ui.stepFmt(tapIdx + 1, TAP_STEPS.length) : `Step ${tapIdx + 1} / ${TAP_STEPS.length}`;
     $("#tapStepTitle").textContent = s.title;
     $("#tapStepDesc").textContent = s.desc;
+    const hk = isZh() ? ZH().ui.hudKeys : {};
     $("#tapHud").innerHTML = Object.entries(s.hud)
-      .map(([k, v]) => `<div class="hud-cell"><div class="hud-k">${k}</div><div class="hud-v">${v}</div></div>`)
+      .map(([k, v]) => `<div class="hud-cell"><div class="hud-k">${hk[k] || k}</div><div class="hud-v">${v}</div></div>`)
       .join("");
+    $("#tapPlay").textContent = tapTimer ? (isZh() ? ZH().ui.pauseAnim : "⏸ Pause") : (isZh() ? ZH().ui.playAnim : "▶ Play Animation");
   }
 
   function stopTapPlay() {
     if (tapTimer) { clearInterval(tapTimer); tapTimer = null; }
-    $("#tapPlay").textContent = "▶ Play Animation";
+    $("#tapPlay").textContent = isZh() ? ZH().ui.playAnim : "▶ Play Animation";
   }
 
   $("#tapPrev").addEventListener("click", () => { stopTapPlay(); tapIdx = (tapIdx - 1 + TAP_STEPS.length) % TAP_STEPS.length; renderTap(); });
@@ -491,7 +505,7 @@
     if (tapTimer) {
       stopTapPlay();
     } else {
-      $("#tapPlay").textContent = "⏸ Pause";
+      $("#tapPlay").textContent = isZh() ? ZH().ui.pauseAnim : "⏸ Pause";
       tapTimer = setInterval(() => { tapIdx = (tapIdx + 1) % TAP_STEPS.length; renderTap(); }, 2400);
     }
   });
@@ -556,7 +570,7 @@
           }
         ],
         calloutCls: "android",
-        result: "✓ 100% Exact & Async-Signal-Safe: Under ADR-0010, Android DSOs bind exclusively to libbionic_bridge's sigaction(). It converts the 32-byte struct directly to the Linux ARM64 kernel layout via ART's sigchain with zero locks and zero stack overflow."
+        result: "✓ Exact & Async-Signal-Safe: Under ADR-0011, Android DSOs bind exclusively to libbionic_bridge's sigaction(). It converts the 32-byte struct directly to the Linux ARM64 kernel layout via ART's sigchain with zero locks and zero stack overflow."
       }
     },
     addrinfo: {
@@ -612,7 +626,7 @@
           }
         ],
         calloutCls: "android",
-        result: "✓ 100% Coherent Across All DSOs: Because every Android DSO resolves both getaddrinfo() and freeaddrinfo() from libbionic_bridge, DSO A can safely resolve a host and hand struct addrinfo* to DSO B to read and free—while OH's NetManager still handles DNS underneath."
+        result: "✓ Coherent Across All DSOs: Because every Android DSO resolves both getaddrinfo() and freeaddrinfo() from libbionic_bridge, DSO A can safely resolve a host and hand struct addrinfo* to DSO B to read and free—while OH's NetManager still handles DNS underneath."
       }
     },
     opensles: {
@@ -687,8 +701,8 @@
       bridge: {
         lanes: [
           {
-            label: "ADR-0010: Single AOSP OpenBSD stdio inside libbionic_bridge + Isolated libc++_shared.so",
-            size: "100% coverage over shared Linux FDs 0, 1, 2",
+            label: "ADR-0011: Single AOSP OpenBSD stdio inside libbionic_bridge + Isolated libc++_shared.so",
+            size: "Full OpenBSD stdio over shared Linux FDs 0, 1, 2",
             segs: [
               { w: 50, cls: "s-android", t: "Real Bionic OpenBSD stdio + __sF[3]", s: "Covers every FILE* function over Linux FDs" },
               { w: 50, cls: "s-bridge", t: "Bionic Linker Namespace Isolation", s: "APK binds strictly to its own std::__ndk1" }
@@ -696,7 +710,7 @@
           }
         ],
         calloutCls: "android",
-        result: "✓ 100% Stdio & C++ ABI Isolation: Because Android NDK APIs exchange integer FDs—never FILE*—compiling AOSP's own OpenBSD stdio over Linux FDs covers 100% of stdio (including __sF, fgets, fgetc, funopen, flockfile, getline), while the Bionic loader keeps std::__ndk1 completely isolated from OH's std::__h."
+        result: "✓ Stdio & C++ ABI Isolation: Because Android NDK APIs exchange integer FDs—never FILE*—compiling AOSP's own OpenBSD stdio over Linux FDs covers full Bionic stdio (including __sF, fgets, fgetc, funopen, flockfile, getline), while the Bionic loader keeps std::__ndk1 completely isolated from OH's std::__h."
       }
     }
   };
@@ -714,7 +728,8 @@
       b.classList.toggle("android", active && curStructMode === "bridge");
     });
 
-    $("#abiStructSummary").textContent = item.summary;
+    const zAbi = isZh() ? ZH().abiStructs[curStruct] : null;
+    $("#abiStructSummary").textContent = zAbi ? zAbi.summary : item.summary;
     $("#abiMemoryCanvas").innerHTML = state.lanes
       .map((lane) => `
         <div class="mem-lane">
@@ -735,7 +750,7 @@
 
     const res = $("#abiStructResult");
     res.className = `callout ${state.calloutCls}`;
-    res.textContent = state.result;
+    res.textContent = zAbi ? (curStructMode === "naive" ? zAbi.naiveResult : zAbi.bridgeResult) : state.result;
   }
 
   $$("#abiStructTabs .seg-btn").forEach((b) =>
@@ -746,7 +761,7 @@
   renderAbiLab();
 
   /* ------------------------------------------------------------------------
-     4B. Chapter 4 Lab B: LD_PRELOAD Guessing vs ADR-0010 Dual-Domain Loader
+     4B. Chapter 4 Lab B: LD_PRELOAD Guessing vs ADR-0011 Dual-Domain Loader
      ------------------------------------------------------------------------ */
   const LOADER_MODES = {
     preload: {
@@ -783,7 +798,7 @@
     },
     dual: {
       svg: `
-        <svg viewBox="0 0 640 280" role="img" aria-label="ADR-0010 Dual-Domain Bionic Loader Architecture">
+        <svg viewBox="0 0 640 280" role="img" aria-label="ADR-0011 Dual-Domain Bionic Loader Architecture">
           <!-- OH Domain -->
           <rect x="20" y="18" width="276" height="244" rx="12" fill="var(--oh-soft)" stroke="var(--oh)" stroke-width="1.8"/>
           <text x="158" y="40" text-anchor="middle" fill="var(--oh-dark)" font-weight="800" font-size="11.5" class="mono">OH / MUSL DOMAIN (OH ld-musl)</text>
@@ -809,7 +824,7 @@
 
           <rect x="356" y="132" width="244" height="52" rx="8" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="1.8"/>
           <text x="478" y="153" text-anchor="middle" class="svg-label" font-size="12">libbionic_bridge + NDK Adapters</text>
-          <text x="478" y="170" text-anchor="middle" class="svg-sub">100% Bionic ABI · Zero dladdr()</text>
+          <text x="478" y="170" text-anchor="middle" class="svg-sub">Bionic ABI Domain · Zero dladdr()</text>
 
           <rect x="356" y="204" width="244" height="40" rx="8" fill="var(--kernel)"/>
           <text x="478" y="228" text-anchor="middle" fill="var(--kernel-ink)" font-weight="700" font-size="11.5">Direct Linux ARM64 Syscalls (futex/rt_sig)</text>
@@ -828,15 +843,18 @@
           <circle r="4" fill="var(--android)"><animateMotion dur="1.2s" repeatCount="indefinite" path="M478 110 L478 204"/></circle>
         </svg>`,
       points: [
-        { b: "android", t: "100% Load-Time Binding", p: "OH ld-musl never sees Android DSOs. Every Android .so resolves libc/libm/libdl/NDK strictly from libbionic_bridge at relocation time—zero dladdr(), zero tail-call or FD misrouting." },
+        { b: "android", t: "Deterministic Load-Time Binding", p: "OH ld-musl never sees Android DSOs. Every Android .so resolves libc/libm/libdl/NDK strictly from libbionic_bridge at relocation time—zero dladdr(), zero tail-call or FD misrouting." },
         { b: "bridge", t: "Zero fork() & Zero ELF Copies", p: "libwl_bionic_loader maps PT_LOAD segments straight from immutable APK FDs and natively processes DT_ANDROID_RELR, APS2, in-process IFUNCs, and null INIT_ARRAY entries." },
-        { b: "oh", t: "Build-Enforced ABI Gates", p: "CI verifies 100% of AOSP 15/17 libc.map.txt symbols + a compile-time sizeof/offsetof/constant parity matrix against OH musl headers—turning ABI bugs into build failures." }
+        { b: "oh", t: "Build-Enforced ABI Gates", p: "CI parses every NDK .map.txt + compiles a dual-header sizeof/offsetof/_SC_* constant parity matrix against OH musl headers, paired with curated AOSP bionic-unit-tests in the Android domain." }
       ]
     }
   };
 
+  let curLoaderMode = "dual";
   function renderLoader(mode) {
+    curLoaderMode = mode;
     const m = LOADER_MODES[mode];
+    const pts = (isZh() && ZH().loaderPoints[mode]) ? ZH().loaderPoints[mode] : m.points;
     $$("#loaderModeTabs .seg-btn").forEach((b) => {
       const a = b.dataset.lmode === mode;
       b.classList.toggle("active", a);
@@ -844,7 +862,7 @@
       b.classList.toggle("android", a && mode === "dual");
     });
     $("#loaderViz").innerHTML = m.svg;
-    $("#loaderPoints").innerHTML = m.points
+    $("#loaderPoints").innerHTML = pts
       .map((pt) => `<div class="mini-card"><span class="badge ${pt.b}">${pt.t}</span><p style="margin-top:0.5rem;">${pt.p}</p></div>`)
       .join("");
   }
@@ -890,11 +908,13 @@
       b.classList.toggle("android", a);
     });
 
-    const states = [
-      { cls: "state-render", label: "Rendering (Android GPU)", desc: "App draws Frame #" + (gpuFrame + 3) },
-      { cls: "state-queue", label: "Queued (SyncFence FD)", desc: "DMA-BUF handle passed (0 bytes copied)" },
-      { cls: "state-display", label: "Scanning Out (OH Display)", desc: "RenderService composites Frame #" + (gpuFrame + 1) }
-    ];
+    const states = isZh()
+      ? ZH().gpu.states.map((fn) => fn(gpuFrame))
+      : [
+          { cls: "state-render", label: "Rendering (Android GPU)", desc: "App draws Frame #" + (gpuFrame + 3) },
+          { cls: "state-queue", label: "Queued (SyncFence FD)", desc: "DMA-BUF handle passed (0 bytes copied)" },
+          { cls: "state-display", label: "Scanning Out (OH Display)", desc: "RenderService composites Frame #" + (gpuFrame + 1) }
+        ];
 
     $("#gpuViz").innerHTML = `
       <svg viewBox="0 0 640 165" role="img" aria-label="Zero-copy GPU pipeline for ${gm.top}">
@@ -933,16 +953,17 @@
         </div>`;
     }).join("");
 
-    $("#gpuNote").textContent = gm.note;
+    $("#gpuNote").textContent = (isZh() && ZH().gpu[gpuMode]) ? ZH().gpu[gpuMode].note : gm.note;
+    $("#gpuAutoBtn").textContent = gpuAuto ? (isZh() ? ZH().ui.gpuStop : "⏸ Stop") : (isZh() ? ZH().ui.gpuAuto : "▶ Auto");
   }
 
   $$("#gpuModeTabs .seg-btn").forEach((b) => b.addEventListener("click", () => { gpuMode = b.dataset.gmode; renderGpu(); }));
   $("#gpuStepBtn").addEventListener("click", () => { gpuFrame++; renderGpu(); });
   $("#gpuAutoBtn").addEventListener("click", () => {
     if (gpuAuto) {
-      clearInterval(gpuAuto); gpuAuto = null; $("#gpuAutoBtn").textContent = "▶ Auto";
+      clearInterval(gpuAuto); gpuAuto = null; $("#gpuAutoBtn").textContent = isZh() ? ZH().ui.gpuAuto : "▶ Auto";
     } else {
-      $("#gpuAutoBtn").textContent = "⏸ Stop";
+      $("#gpuAutoBtn").textContent = isZh() ? ZH().ui.gpuStop : "⏸ Stop";
       gpuAuto = setInterval(() => { gpuFrame++; renderGpu(); }, 950);
     }
   });
@@ -982,7 +1003,7 @@
         </svg>`
     },
     secondary: {
-      explain: "Apps like Play Services or Chromium declare multiple processes (android:process=':persistent' or isolatedProcess='true'). Under ADR-0011, the primary process asks appspawn-x over its inherited socketpair; appspawn-x validates the declared process name against root registry/<pkg>.json, sets PR_SET_PDEATHSIG(SIGKILL), and assigns an isolated UID for isolated services.",
+      explain: "Apps like Play Services or Chromium declare multiple processes (android:process=':persistent' or isolatedProcess='true'). Under ADR-0008 and ADR-0012, secondary processes are AppMgr-tracked siblings (so restart helpers like :phoenix survive primary UI death as on Android, and terminate cleanly together on force-stop/uninstall). Spawn requests are bounded to registry-declared process names, per-app caps, and isolated UIDs.",
       svg: `
         <svg viewBox="0 0 640 215" role="img" aria-label="Secondary Process Spawn">
           <rect x="18" y="34" width="176" height="145" rx="11" fill="var(--android-soft)" stroke="var(--android)" stroke-width="1.8"/>
@@ -995,14 +1016,14 @@
           <text x="320" y="64" text-anchor="middle" class="svg-label" font-size="12">appspawn-x</text>
           <text x="320" y="86" text-anchor="middle" class="svg-sub">Checks registry declared</text>
           <text x="320" y="102" text-anchor="middle" class="svg-sub">processes + cap</text>
-          <text x="320" y="128" text-anchor="middle" class="svg-sub">Sets PR_SET_PDEATHSIG</text>
+          <text x="320" y="128" text-anchor="middle" class="svg-sub">AppMgr Sibling Record</text>
           <text x="320" y="146" text-anchor="middle" class="svg-sub">Isolated UID if isolated</text>
 
           <rect x="446" y="34" width="176" height="145" rx="11" fill="var(--android-soft)" stroke="var(--android)" stroke-width="1.8"/>
           <text x="534" y="64" text-anchor="middle" class="svg-label" font-size="12">Secondary Process</text>
           <text x="534" y="84" text-anchor="middle" class="svg-sub">com.app:service</text>
           <text x="534" y="114" text-anchor="middle" class="svg-sub">IPC in 0700 private dir</text>
-          <text x="534" y="132" text-anchor="middle" class="svg-sub">Exits cleanly with parent</text>
+          <text x="534" y="132" text-anchor="middle" class="svg-sub">Survives UI; ends on force-stop</text>
 
           <line x1="194" y1="106" x2="234" y2="106" stroke="var(--bridge)" stroke-width="3" class="flow-line"/>
           <line x1="406" y1="106" x2="446" y2="106" stroke="var(--android)" stroke-width="3" class="flow-line"/>
@@ -1036,16 +1057,44 @@
           <line x1="414" y1="106" x2="452" y2="106" stroke="var(--oh)" stroke-width="3" class="flow-line"/>
           <circle r="5" fill="var(--bridge)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M188 106 L452 106"/></circle>
         </svg>`
+    },
+    gms: {
+      explain: "Over the same OS security floor (distinct OH UID + attested SocketBinder + real permission levels), Westlake cleanly separates two Play Services tracks: Track 1 (default for uncertified OH devices, proven in PR #188 & GBox/Huawei -hw) runs shared-process Apache 2.0 microG—immune to Google uncertified_status=3, zero manual GSF registration, optionally paired with user-installed Play Store. Track 2 (opt-in / BYO-GMS / registered board) runs pure GrapheneOS-style Sandboxed Official Play without local whitelist hacks. Neither spoofs Play Integrity DEVICE/STRONG.",
+      svg: `
+        <svg viewBox="0 0 640 225" role="img" aria-label="Play Services Hosting Tracks: microG vs GrapheneOS Sandboxed Play">
+          <rect x="18" y="158" width="604" height="52" rx="10" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="1.8"/>
+          <text x="320" y="180" text-anchor="middle" class="svg-label" font-size="12">Shared Westlake OS Security Floor (100% Reusable)</text>
+          <text x="320" y="198" text-anchor="middle" class="svg-sub">Per-App OH UID · Attested SocketBinder · Real Permissions · OH Location · HttpEngine</text>
+
+          <rect x="18" y="18" width="290" height="122" rx="11" fill="var(--android-soft)" stroke="var(--android)" stroke-width="2"/>
+          <text x="163" y="42" text-anchor="middle" class="svg-label" font-size="12">Track 1 · Shared microG (Product Default)</text>
+          <text x="163" y="64" text-anchor="middle" class="svg-sub">Apache 2.0 GmsCore + Companion or User Store</text>
+          <text x="163" y="84" text-anchor="middle" class="svg-sub">✓ Immune to uncertified_status=3 (PR #188)</text>
+          <text x="163" y="104" text-anchor="middle" class="svg-sub">✓ Zero manual GSF ID registration</text>
+          <text x="163" y="124" text-anchor="middle" fill="var(--android-dark)" class="mono" font-size="10" font-weight="700">Legally clean · Mirrors Huawei -hw / GBox</text>
+
+          <rect x="332" y="18" width="290" height="122" rx="11" fill="var(--oh-soft)" stroke="var(--oh)" stroke-width="1.8"/>
+          <text x="477" y="42" text-anchor="middle" class="svg-label" font-size="12">Track 2 · GrapheneOS-Style Official Play</text>
+          <text x="477" y="64" text-anchor="middle" class="svg-sub">Unmodified GMS + Store · GmsCompat hooks</text>
+          <text x="477" y="84" text-anchor="middle" class="svg-sub">Honest True Board ID (no spoofing / hacks)</text>
+          <text x="477" y="104" text-anchor="middle" class="svg-sub">⚠ Hits uncertified_status=3 on uncertified OH</text>
+          <text x="477" y="124" text-anchor="middle" fill="var(--oh-dark)" class="mono" font-size="10" font-weight="700">Opt-in BYO-GMS / Registered Board / Licensed</text>
+
+          <line x1="163" y1="140" x2="163" y2="158" stroke="var(--android)" stroke-width="2.5" class="flow-line"/>
+          <line x1="477" y1="140" x2="477" y2="158" stroke="var(--oh)" stroke-width="2.5" class="flow-line"/>
+        </svg>`
     }
   };
 
+  let curIpc = "rpc";
   function renderIpc(key) {
+    curIpc = key;
     const sc = IPC_SCENARIOS[key];
     $$("[data-ipc]").forEach((b) => {
       b.classList.toggle("btn-primary", b.dataset.ipc === key);
     });
     $("#ipcViz").innerHTML = sc.svg;
-    $("#ipcExplain").textContent = sc.explain;
+    $("#ipcExplain").textContent = (isZh() && ZH().ipc[key]) ? ZH().ipc[key] : sc.explain;
   }
   $$("[data-ipc]").forEach((b) => b.addEventListener("click", () => renderIpc(b.dataset.ipc)));
   renderIpc("rpc");
@@ -1080,38 +1129,39 @@
 
         <!-- Top Boundary -->
         <rect x="20" y="76" width="600" height="44" rx="9" fill="var(--bridge-soft)" stroke="${isA17 ? "var(--android)" : "var(--bridge)"}" stroke-width="${isA17 ? "2.4" : "1.6"}"/>
-        <text x="320" y="96" text-anchor="middle" class="svg-label" font-size="12">Top Boundary · ADR-0010 Bionic/NDK + AOSP ${isA17 ? "17 (API 37)" : "15 (API 35)"} ART/Framework</text>
+        <text x="320" y="96" text-anchor="middle" class="svg-label" font-size="12">Top Boundary · ADR-0011 Bionic/NDK + AOSP ${isA17 ? "17 (API 37)" : "15 (API 35)"} ART/Framework</text>
         <text x="320" y="112" text-anchor="middle" class="svg-sub">${isA17 ? "Additive LIBC_36/37 · 16 KB page-size safe · Adaptive resize · Vulkan + ANGLE · ACCESS_LOCAL_NETWORK" : "LIBC..LIBC_35 build-verified · AOSP 15 ART & Framework"}</text>
 
         <!-- Bottom Boundary -->
         <rect x="20" y="134" width="600" height="44" rx="9" fill="var(--bridge-soft)" stroke="${isOH7 ? "var(--oh)" : "var(--bridge)"}" stroke-width="${isOH7 ? "2.4" : "1.6"}"/>
         <text x="320" y="154" text-anchor="middle" class="svg-label" font-size="12">Bottom Boundary · Versioned C Host Adapters (${isOH7 ? "oh70" : "oh61"} Profile)</text>
-        <text x="320" y="170" text-anchor="middle" class="svg-sub">${isOH7 ? "Absorbs 42/48 OH C++ library symbol shifts + SceneBoard ISession wire updates!" : "Translates OH 6.1 AppMgr, ISession, BufferHandle, OHAudio"}</text>
+        <text x="320" y="170" text-anchor="middle" class="svg-sub">${isOH7 ? "Absorbs 28/48 OH C++ symbol removals + SceneBoard ISession & lifecycle updates!" : "Translates OH 6.1 AppMgr, ISession, BufferHandle, OHAudio"}</text>
 
         <!-- OH Host Layer -->
         <rect x="20" y="192" width="600" height="44" rx="9" fill="${isOH7 ? "var(--warn-soft)" : "var(--oh-soft)"}" stroke="var(--oh)" stroke-width="1.8"/>
         <text x="320" y="212" text-anchor="middle" class="svg-label" font-size="12.5">OpenHarmony ${isOH7 ? "7.0" : "6.1"} Host Firmware (musl + OH Innerkits + Linux ARM64)</text>
-        <text x="320" y="228" text-anchor="middle" class="svg-sub">${isOH7 ? "87.5% private C++ symbol churn (42/48 libs) — isolated from Android apps!" : "Baseline OH 6.1 host firmware ABI (48 libraries)"}</text>
+        <text x="320" y="228" text-anchor="middle" class="svg-sub">${isOH7 ? "28/48 linked libs removed C++ symbols (42/48 any change; 13 added-only) — isolated!" : "Baseline OH 6.1 host firmware ABI (48 libraries)"}</text>
 
         <line x1="160" y1="62" x2="160" y2="76" stroke="var(--android)" stroke-width="2.5" class="flow-line"/>
         <line x1="320" y1="120" x2="320" y2="134" stroke="var(--bridge)" stroke-width="2.5" class="flow-line"/>
         <line x1="480" y1="178" x2="480" y2="192" stroke="var(--oh)" stroke-width="2.5" class="flow-line"/>
       </svg>`;
 
+    const zu = isZh() ? ZH().upgrade : null;
     $("#upgCards").innerHTML = `
       <div class="mini-card">
-        <span class="badge android">Android Side: ${isA17 ? "Upgraded to API 37 (Android 17)" : "Baseline API 35 (Android 15)"}</span>
-        <h4 style="margin-top:0.45rem;">${isA17 ? "Contained Inside Westlake's Top Layer" : "Strong Backward Compatibility"}</h4>
-        <p>${isA17
-          ? "Bionic ABI only adds a handful of symbols (<code>LIBC_36</code>/<code>LIBC_37</code>). The main work is rebasing ART/<code>frameworks/base</code>, supporting mandatory large-screen resize + <code>WindowInsets.safeDrawing</code>, full Vulkan/ANGLE, dynamic 4 KB/16 KB page sizes, and <code>ACCESS_LOCAL_NETWORK</code>—while existing API ≤35 APKs keep running untouched."
-          : "Android maintains strict backward compatibility: existing APKs keep working when Westlake later moves to API 36/37, while Play Store's annual <code>targetSdkVersion</code> floors motivate keeping Westlake's upstream AOSP diff minimal."}</p>
+        <span class="badge android">${zu ? (isA17 ? zu.a17Badge : zu.a15Badge) : ("Android Side: " + (isA17 ? "Upgraded to API 37 (Android 17)" : "Baseline API 35 (Android 15)"))}</span>
+        <h4 style="margin-top:0.45rem;">${zu ? (isA17 ? zu.a17Title : zu.a15Title) : (isA17 ? "Contained Inside Westlake's Top Layer" : "Strong Backward Compatibility")}</h4>
+        <p>${zu ? (isA17 ? zu.a17Body : zu.a15Body) : (isA17
+          ? "Bionic ABI only adds a handful of symbols (<code>LIBC_36</code>/<code>LIBC_37</code>). Because <code>minSdkVersion</code> (not <code>targetSdkVersion</code>) is the installability gate, ADR-0013 triggers the API 36/37 rebase on measured corpus <code>minSdk</code> telemetry—rebasing ART/<code>frameworks/base</code>, supporting large-screen resize and Safer Native DCL read-only <code>.so</code>s while existing API ≤35 APKs keep running."
+          : "Android maintains strict backward compatibility: apps raising <code>targetSdkVersion</code> still run on API 35 while <code>minSdkVersion ≤ 35</code>, and keeping Westlake's upstream AOSP diff minimal makes future upgrades predictable.")}</p>
       </div>
       <div class="mini-card">
-        <span class="badge oh">OH Side: ${isOH7 ? "OH 7.0 Host Churn Absorbed!" : "OH 6.1 Baseline"}</span>
-        <h4 style="margin-top:0.45rem;">${isOH7 ? "Why OH Upgrades Are the Bigger Shock" : "Isolating OH Private Innerkits"}</h4>
-        <p>${isOH7
-          ? "Measured across OH 6.1 → 7.0: <strong>42 of 48 linked OH host libraries (87.5%)</strong> changed exported C++ symbols, plus new <code>libwm_lite.z.so</code>. Confining OH private innerkits behind thin versioned C host adapters + an OH 7.0 CI ABI gate keeps Android apps completely insulated."
-          : "OH public NDK APIs are stable, whereas OH private C++ innerkits (AppMgr, AbilityMgr, SceneBoard) change every major release. Isolating them at the bottom face prevents host churn from rippling upward."}</p>
+        <span class="badge oh">${zu ? (isOH7 ? zu.oh7Badge : zu.oh6Badge) : ("OH Side: " + (isOH7 ? "OH 7.0 Host Churn Absorbed!" : "OH 6.1 Baseline"))}</span>
+        <h4 style="margin-top:0.45rem;">${zu ? (isOH7 ? zu.oh7Title : zu.oh6Title) : (isOH7 ? "Why OH Upgrades Are the Bigger Shock" : "Isolating OH Private Innerkits")}</h4>
+        <p>${zu ? (isOH7 ? zu.oh7Body : zu.oh6Body) : (isOH7
+          ? "Measured across OH 6.1 → 7.0: <strong>28 of 48 linked OH host libraries (58%)</strong> removed exported C++ symbols (42/48 changed any symbol; 13 only added), plus behavioral foreground/lifecycle shifts and new <code>libwm_lite.z.so</code>. Confining OH private innerkits behind thin versioned C host adapters + symbol and behavioral wire-contract probes keeps Android apps insulated."
+          : "OH public NDK APIs are stable, whereas OH private C++ innerkits (AppMgr, AbilityMgr, SceneBoard) change every major release. Isolating them at the bottom face prevents host churn from rippling upward.")}</p>
       </div>`;
   }
 
@@ -1120,44 +1170,46 @@
   renderUpgrade();
 
   /* ------------------------------------------------------------------------
-     8. Chapter 8: 4-Layer Verification Pyramid (ADR-0012)
+     8. Chapter 8: 4-Layer Verification Pyramid (ADR-0010)
      ------------------------------------------------------------------------ */
   const PYR_DATA = {
     "1": {
       badge: `<span class="badge kernel">Layer 1 · Build-Time CI (0s Device Time)</span>`,
       title: "Static ABI Proofs + 10,000-APK Offline Scanner",
-      desc: "Runs on every commit in seconds before touching a phone. Mechanically proves 100% of Android 15/17 Bionic/NDK symbols & struct layouts against OH 6.1/7.0 headers, verifies OH 7.0 host library linkage, and statically scans 10,000+ APKs offline (checking DT_NEEDED, symbol versions, 4KB/16KB alignment, TLS, RELR/APS2, and 32-bit-only status) without booting a single app.",
+      desc: "Runs on every commit in seconds before touching a phone. Verifies all AOSP NDK .map.txt exports and dual-header struct/_SC_* parity against OH 6.1/7.0, runs OH host symbol + behavioral wire probes, and extends westlake-harness scanner.py across the corpus (checking DT_NEEDED, symbol versions, 4KB/16KB alignment, TLS, RELR/APS2, and 32-bit-only status) without booting a single app.",
       catches: "Missing symbols, struct offset drift, wrong @LIBC_xx versions, OH 7.0 C++ symbol breaks, 32-bit exclusions."
     },
     "2": {
       badge: `<span class="badge bridge">Layer 2 · Upstream Conformance & Security Suites</span>`,
       title: "AOSP bionic-unit-tests · ART · dEQP · Targeted CTS · Red-Team",
-      desc: "Replaces app-by-app whack-a-mole with Google's and Khronos's own exhaustive specification tests: unmodified Android ARM64 bionic-unit-tests run through libwl_bionic_loader, ART/libcore/Conscrypt TLS tests, dEQP EGL/GLES3/Vulkan, targeted CTS (Os/App/Net/Security/Media/WindowManager), plus an automated ADR-0011 security & isolation suite.",
+      desc: "Replaces app-by-app whack-a-mole with Google's and Khronos's own exhaustive specification tests: ordered by cost-per-finding: dEQP APK & libcore/Conscrypt TLS tests first, then a curated shared-lib AOSP bionic-unit-tests subset in the Android domain, automated ADR-0012 negative security tests, and selective CTS modules once an instrumentation runner is scoped.",
       catches: "Concurrency races, signal-handler deadlocks, FD/sync-fence leaks, TLS hostname errors, sandbox/permission bypasses."
     },
     "3": {
-      badge: `<span class="badge android">Layer 3 · ~25 Representative Engine Reference Apps</span>`,
+      badge: `<span class="badge android">Layer 3 · Cluster-Derived Fast-Gate Reference Apps</span>`,
       title: "1–2 Demanding Apps Per Major Engine (>85% of Store Ecosystem)",
-      desc: "Instead of millions of apps, run automated end-to-end checks on ~25 pinned reference apps covering Jetpack Compose, Flutter, React Native, Chromium WebView, Unity, Unreal, Godot, SDL2, Google Play Services/Store/Cronet, Meta Superpack/Folly, Firefox libmozglue, obfuscators/packers, and WebRTC/Camera2.",
+      desc: "Sized from measured HK1000 failure clusters (UI engines, Google sign-in, outside payment kits, PairIP, libDexHelper packers, Meta/Alipay loaders, MS Office) and paired with Layer 4 HK1000 matrix-ordered function journeys (device/journey.py) as the primary product compatibility metric.",
       catches: "Real-world cross-layer integration issues (audio pull timing, IME focus, Superpack dynamic unpacking, Play install flows)."
     },
     "4": {
-      badge: `<span class="badge oh">Layer 4 · Headless Smoke Net & Bug-to-Contract Ratchet</span>`,
-      title: "Top 100–300 Regional Smoke Alarm + Permanent Ratchet",
-      desc: "Automated cold launch → 15 s idle + basic touch → clean exit watching for crashes/ANRs. Crucially, whenever a real APK fails here, the fix is not complete until a new Layer 1 static rule or Layer 2 conformance test is added—permanently closing that entire bug class for all future APKs.",
-      catches: "Unexpected third-party SDK quirks—and converts them into permanent automated contract guarantees."
+      badge: `<span class="badge oh">Layer 4 · Primary Product Metric & Bug-to-Contract Ratchet</span>`,
+      title: "HK1000 Matrix-Ordered Function Journeys (device/journey.py)",
+      desc: "Automated icon launch → consent → first screen → 2-minute explore → Home/relaunch → crash attribution across Tiers 1–5 compared against a stock Android 15 phone. Crucially, every real failure gets locked into probes/suite.json or Layer 1/2 gates—permanently closing that bug class.",
+      catches: "Cross-component integration gaps (like PRs #191–#207) invisible to unit tests, converted into permanent CI probes."
     }
   };
 
+  let curPyrTier = "1";
   function renderPyramid(tier) {
+    curPyrTier = tier;
     $$("#pyramidTiers .pyr-tier").forEach((b) => b.classList.toggle("active", b.dataset.tier === tier));
-    const d = PYR_DATA[tier];
+    const d = (isZh() && ZH().pyramid[tier]) ? ZH().pyramid[tier] : PYR_DATA[tier];
     $("#pyramidDetail").innerHTML = `
       ${d.badge}
       <h3 style="margin:0.55rem 0 0.45rem; font-size:1.15rem;">${d.title}</h3>
       <p style="margin:0 0 0.95rem; color:var(--ink-2); font-size:0.93rem;">${d.desc}</p>
       <div class="hud-cell">
-        <div class="hud-k">Failure Classes Eliminated</div>
+        <div class="hud-k">${isZh() ? ZH().ui.failureElim : "Failure Classes Eliminated"}</div>
         <div style="font-size:0.86rem; color:var(--ink); margin-top:0.2rem;">${d.catches}</div>
       </div>`;
   }
@@ -1170,11 +1222,11 @@
     ratchetTimers = [];
     const box = $("#ratchetBox");
     box.style.display = "block";
-    const seq = [
-      { t: "4", msg: "Step 1 (Layer 4 Smoke Alarm): A new app in the top-200 smoke run crashes with an unhandled ELF relocation flag." },
-      { t: "3", msg: "Step 2 (Root Cause Isolated): Engineers identify the missing Android ELF contract—no per-app hack is added." },
-      { t: "2", msg: "Step 3 (Layer 2 Conformance Test): A targeted unit test exercising that exact relocation is added to the Bionic loader suite." },
-      { t: "1", msg: "Step 4 (Layer 1 Static Gate): scan_apk_contracts.py checks for it across all 10,000+ APKs. That entire failure class is now permanently closed!" }
+    const seq = isZh() ? ZH().ratchetSeq : [
+      { t: "4", msg: "Step 1 (Layer 4 HK1000 Journey): A real app journey catches a crash from an unhandled ELF relocation or cross-process broadcast." },
+      { t: "3", msg: "Step 2 (Root Cause & Cohort A/B): Engineers fix the missing Android contract—no per-app hack—and verify across all corpus apps using that API." },
+      { t: "2", msg: "Step 3 (Layer 2 Probe Lock-In): A deterministic probe is added to probes/suite.json or the curated bionic-unit-tests suite." },
+      { t: "1", msg: "Step 4 (Layer 1 Static Gate): Extended scanner.py scans the entire HK1000 corpus in CI. That failure class is now permanently closed!" }
     ];
     seq.forEach((step, idx) => {
       ratchetTimers.push(setTimeout(() => {
@@ -1202,7 +1254,7 @@
       meta: "libflutter.so · Impeller/Skia · NDK",
       verdict: `<span class="badge android">Tier 1 · Runs Natively</span>`,
       chain: ["libflutter.so", "libwl_bionic_loader", "libbionic_bridge", "ANativeWindow + Vulkan/GLES", "OH RenderService"],
-      notes: "Flutter's ARM64 engine (libflutter.so) loads cleanly through ADR-0010's Bionic loader, resolves Bionic pthreads/signals/networking via libbionic_bridge, and renders straight onto OH's GPU surface via two-faced libnativewindow/EGL/Vulkan adapters."
+      notes: "Flutter's ARM64 engine (libflutter.so) loads cleanly through ADR-0011's Bionic loader, resolves Bionic pthreads/signals/networking via libbionic_bridge, and renders straight onto OH's GPU surface via two-faced libnativewindow/EGL/Vulkan adapters."
     },
     {
       id: "unity",
@@ -1217,14 +1269,14 @@
       name: "Chromium / WebView-Heavy App",
       meta: "Multi-process · DF_STATIC_TLS · Viz",
       verdict: `<span class="badge android">Tier 1 · Supported</span>`,
-      chain: ["libmonochrome.so", "Bionic Loader (64KB Static TLS)", "ASurfaceTransaction + SocketBinder", "OH RenderService + Isolated Proc"],
-      notes: "Exercises the deepest systems features: DF_STATIC_TLS sub-allocated from the 64 KB initial-exec TLS arena, ASurfaceTransaction GPU compositing, and isolated secondary renderer processes managed by appspawn-x."
+      chain: ["libmonochrome.so", "Bionic Loader (Static TLS Arena)", "ASurfaceTransaction + SocketBinder", "OH RenderService + Isolated Proc"],
+      notes: "Exercises the deepest systems features: DF_STATIC_TLS sub-allocated from a corpus-measured initial-exec TLS arena, ASurfaceTransaction GPU compositing, and isolated secondary renderer processes managed by appspawn-x."
     },
     {
       id: "meta",
       name: "Heavy Native App (Superpack / Folly)",
       meta: "Runtime-unpacked .so · std::__ndk1 · epoll",
-      verdict: `<span class="badge android">Tier 1 · Supported via ADR-0010</span>`,
+      verdict: `<span class="badge android">Tier 1 · Supported via ADR-0011</span>`,
       chain: ["Unpacked .so", "libwl_bionic_loader (in-proc)", "Bionic getaddrinfo + std::__ndk1", "OH NetManager + Linux epoll"],
       notes: "Libraries unpacked at runtime load seamlessly through libwl_bionic_loader without fork()-in-dlopen or offline rewriters. Bionic struct addrinfo translation and isolated std::__ndk1 prevent C++ and DNS crashes."
     },
@@ -1242,7 +1294,7 @@
       meta: "armeabi-v7a only · No arm64-v8a .so",
       verdict: `<span class="badge danger">Platform Ceiling · Unsupported</span>`,
       chain: ["armeabi-v7a .so", "Layer 1 Static Scanner", "Excluded (64-bit ARM64 target)"],
-      notes: "Modern OH 7.0 / ARM64 hardware and Android 15–17 are 64-bit focused. APKs shipping only 32-bit armeabi-v7a native binaries without arm64-v8a builds are flagged immediately by ADR-0012's static APK scanner as outside 64-bit scope."
+      notes: "Modern OH 7.0 / ARM64 hardware and Android 15–17 are 64-bit focused. APKs shipping only 32-bit armeabi-v7a native binaries without arm64-v8a builds are flagged immediately by ADR-0010's extended scanner.py as outside 64-bit scope."
     },
     {
       id: "drm",
@@ -1254,14 +1306,19 @@
     }
   ];
 
+  let curProfileId = "compose";
   function renderProfile(id) {
-    const p = APP_PROFILES.find((x) => x.id === id) || APP_PROFILES[0];
-    $("#profileGrid").innerHTML = APP_PROFILES.map((item) => `
+    curProfileId = id;
+    const locP = (item) => (isZh() && ZH().profiles[item.id]) ? Object.assign({}, item, ZH().profiles[item.id]) : item;
+    const p = locP(APP_PROFILES.find((x) => x.id === id) || APP_PROFILES[0]);
+    $("#profileGrid").innerHTML = APP_PROFILES.map((raw) => {
+      const item = locP(raw);
+      return `
       <button class="profile-btn ${item.id === id ? "active" : ""}" data-prof="${item.id}" type="button">
         <div class="profile-name">${item.name}</div>
         <div class="profile-meta">${item.meta}</div>
-      </button>
-    `).join("");
+      </button>`;
+    }).join("");
 
     const colorFor = (idx, len) => {
       if (p.id === "arm32" || p.id === "drm") return idx === len - 1 ? "background:var(--danger-soft); color:var(--danger); border-color:var(--danger);" : "background:var(--bg-alt); color:var(--ink);";
@@ -1287,4 +1344,21 @@
     $$("[data-prof]").forEach((b) => b.addEventListener("click", () => renderProfile(b.dataset.prof)));
   }
   renderProfile("compose");
+
+  if (window.WL_I18N) {
+    window.WL_I18N.onChange(() => {
+      const curTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      themeLabel.textContent = curTheme === "dark" ? (isZh() ? "浅色" : "Light") : (isZh() ? "深色" : "Dark");
+      renderApproach(curApproach);
+      renderStack(curStackId);
+      renderTap();
+      renderAbiLab();
+      renderLoader(curLoaderMode);
+      renderGpu();
+      renderIpc(curIpc);
+      renderUpgrade();
+      renderPyramid(curPyrTier);
+      renderProfile(curProfileId);
+    });
+  }
 })();

@@ -1,0 +1,170 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:17.112
+Welcome to the Westlake Systems Architecture Deep Dive. If you're a software engineer who has worked with Linux, processes, or shared libraries, your first reaction to hearing 'run unmodified Android apps directly on OpenHarmony' is probably skepticism.
+
+00:00:17.544 --> 00:00:43.392
+After all, Android and OpenHarmony are two different operating systems. They use different application runtimes, different C libraries, different window servers, and different IPC mechanisms. Traditionally, bridging two operating systems meant booting a full Virtual Machine—a second Linux kernel, a hypervisor, virtual GPU drivers, and two gigabytes of duplicated RAM.
+
+00:00:43.824 --> 00:01:07.080
+A lighter alternative is a Linux container like Waydroid. Containers share one kernel, which eliminates the hypervisor, but they still boot an entire second Android userland—a second init, a second SystemServer, and a second compositor. OpenHarmony's launcher, window manager, and audio focus have no real control over those apps.
+
+00:01:07.512 --> 00:01:34.536
+Westlake takes a third path: native runtime integration. Why is this even physically possible? Because both Android and OpenHarmony run on the exact same ARM64 CPU instruction set and the exact same Linux kernel underneath. An Android app's ARM64 instructions execute natively on the silicon, and Linux system calls go straight to the one host kernel at full hardware speed.
+
+00:01:34.968 --> 00:01:53.784
+There is no guest kernel, no hypervisor, and no second compositor. Westlake's job is purely userspace translation: hosting Android's ART runtime and bridging the exact ABI and system-service differences cleanly onto OpenHarmony's own platform surface.
+
+00:01:54.984 --> 00:02:09.000
+To understand how Westlake avoids massive overhead, draw a horizontal line right at the Linux kernel boundary. Everything below that line is already shared natively with zero translation cost.
+
+00:02:09.432 --> 00:02:28.632
+ARM64 machine instructions, virtual memory via mmap, file descriptors, futex locks, epoll event loops, Unix domain sockets, kernel threads, errno numbers from 1 to 133, and DMA-BUF GPU memory buffers are identical across both Android and OpenHarmony.
+
+00:02:29.064 --> 00:02:57.912
+Everything that clashes lives strictly above the kernel, in userspace. First, Android apps ship Dalvik DEX bytecode for ART, whereas OpenHarmony apps use ArkTS. Second, Android's precompiled C and C++ shared libraries are built against Bionic libc and NDK libc++, whereas OpenHarmony's userland is built against musl libc and OH libc++.
+
+00:02:58.344 --> 00:03:18.912
+Third, Android apps expect Binder IPC, SurfaceFlinger surfaces, AudioTrack or AAudio streams, and Android system services. OpenHarmony provides OH IPC, SceneSessionManager, RenderService, OHAudio, and OH system kits.
+
+00:03:19.344 --> 00:03:36.048
+When you see the architecture this way, the problem stops looking like magic and becomes a concrete, bounded systems-engineering map: keep everything the kernel shares untouched, and build exact, deterministic translators for the userspace contracts that differ.
+
+00:03:37.248 --> 00:03:48.840
+Let's look inside a single running Westlake application process from bottom to top. There are six clean layers stacked inside one standard OpenHarmony OS process.
+
+00:03:49.272 --> 00:04:08.688
+At Layer 6 sits the shared Linux ARM64 kernel. Immediately above it at Layer 5 are OpenHarmony's real host services: AppMgr, BundleManager, SceneSessionManager for windows, RenderService for GPU compositing, OHAudio, and NetManager.
+
+00:04:09.120 --> 00:04:26.184
+Layer 4 holds Westlake's OS-level bridges: appspawn-x for spawning managed ART processes, SocketBinder for cross-process Android Binder IPC, and thin versioned host adapters that connect Android lifecycles and windows directly to OpenHarmony.
+
+00:04:26.616 --> 00:04:44.688
+Layer 3 is the heart of native compatibility: the Dual-Domain Bionic ABI Boundary proposed in ADR-0011. It pairs an in-process ARM64 Bionic ELF loader with a build-verified Bionic C bridge and strict two-faced NDK surface adapters.
+
+00:04:45.120 --> 00:05:11.496
+Layer 2 is real Android 15 ART—interpreter, JIT compiler, garbage collector, libcore, and Android's Java framework with HWUI and Skia—compiled cleanly for OpenHarmony. Finally, Layer 1 is the completely unmodified Android APK: DEX bytecode, binary XML resources, and precompiled ARM64 native shared libraries.
+
+00:05:11.928 --> 00:05:28.440
+Notice the crucial design property: to OpenHarmony, this is just another managed application process with its own UID, access token, and main window session. To the APK, it looks and behaves like an Android 15 environment.
+
+00:05:29.640 --> 00:05:54.984
+Let's trace what happens millisecond by millisecond when a user taps an Android app icon on an OpenHarmony home screen. Under ADR-0008 and ADR-0012, the APK is registered with OpenHarmony's BundleManager using a lightweight managed HAP stub, so OH assigns it a real kernel UID and OH AccessToken.
+
+00:05:55.416 --> 00:06:20.280
+When tapped, OpenHarmony's AppMgr routes the spawn request through its dedicated ART runtime branch to Westlake's single-authority root daemon, appspawn-x, retiring the test-board CJAppSpawn shortcut so Cangjie apps keep launching cleanly. First rule of trust: appspawn-x checks kernel-verified peer credentials via SO_PEERCRED and accepts initial launches strictly from OH foundation.
+
+00:06:20.712 --> 00:06:42.048
+Next, appspawn-x reads a declarative JSON record from a root-only registry directory. There are no per-app spawner daemons, no router hops, and no generated shell scripts. That single registry holds the verified APK paths, signing certificates, declared secondary processes, and manifest permissions.
+
+00:06:42.480 --> 00:07:03.720
+appspawn-x forks the child and installs every confinement layer before a single byte of app code runs: a private mount namespace hiding other apps' storage, the OH AccessToken, PR_SET_NO_NEW_PRIVS, the app's unprivileged UID and manifest-scoped groups, and a fail-closed native seccomp filter.
+
+00:07:04.152 --> 00:07:29.400
+Look at the filesystem ownership wall in ADR-0012: the APEX-like signed Westlake runtime module, declarative registry, and installed APKs are all immutable and root-owned—read-only to apps. Private app data—databases, preferences, and logs—is owned strictly by the app UID with mode 0700, and root never executes anything inside it.
+
+00:07:29.832 --> 00:07:55.224
+Once unprivileged, ART starts, calls AttachApplication back to OH AppMgr, and receives a real OH window session token. Android's DecorView connects directly to OH SceneSessionManager via ISession Connect. Focus, touch, IME keyboard input, task switching, and first-frame VSync now flow natively through OpenHarmony.
+
+00:07:56.424 --> 00:08:23.640
+Now we reach the hardest systems problem in running Android apps on OpenHarmony: ABI disparity between Android's Bionic libc and OpenHarmony's musl libc. Java code is portable bytecode—ART abstracts it away. Precompiled ARM64 native libraries inside APKs are not portable; every struct offset and constant was baked into machine instructions at compile time.
+
+00:08:24.072 --> 00:08:59.040
+Look at our first example on screen: struct sigaction. An Android shared library allocates a 32-byte Bionic struct sigaction—containing an 8-byte sigset_t—on its stack and calls sigaction. OH musl expects a 152-byte struct sigaction with a 128-byte sigset_t. Not only are sa_handler and sa_flags swapped, musl writes 120 bytes past the end of the Android buffer, smashing local variables and the saved ARM64 link register!
+
+00:08:59.472 --> 00:09:39.216
+Our second example is even sneakier: struct addrinfo. Both Bionic and musl happen to make struct addrinfo 48 bytes long—so a naive size check passes! Yet Bionic puts ai_canonname at offset 32 and ai_addr at offset 40, while musl puts them in the exact opposite order. Worse, musl uses negative EAI error codes and allocates one contiguous block, whereas Bionic uses positive BSD codes. Click 'Simulate Naive Call' anytime on screen to watch the pointer swap happen live.
+
+00:09:39.648 --> 00:10:11.184
+A third real-world clash lives in OpenSL ES audio. On 64-bit ARM, OH's OpenSL header defines SLuint32 as an 8-byte unsigned long, while Android defines it as a 4-byte unsigned int. When an Android game passes a PCM format struct directly to OH, OH fuses the 4-byte channel count and 4-byte sample rate into one giant 64-bit garbage integer—and writes 8 bytes into 4-byte output pointers!
+
+00:10:11.616 --> 00:10:37.392
+Finally, legacy Android libraries reference three inline 152-byte Bionic FILE structs called __sF for stdin, stdout, and stderr—whereas musl uses opaque FILE pointers—and Android C++ libraries mangle symbols under std::__ndk1 while OH's system libc++ exports std::__h.
+
+00:10:37.824 --> 00:10:52.920
+Every single one of these mismatches proves the same principle: you cannot casually link Android native code into a musl process and hope for the best. The ABI boundary has to be resolved deterministically at load time, not guessed after the fact.
+
+00:10:54.120 --> 00:11:11.616
+You might ask: why not just use LD_PRELOAD to intercept sigaction and getaddrinfo, check who called us via dladdr on the return address, and translate only for Android libraries? That's how early prototypes started—and real app crashes proved why caller guessing breaks down.
+
+00:11:12.048 --> 00:11:38.016
+First, dladdr acquires musl's internal dynamic-linker lock. Calling dladdr inside sigaction or pthread_sigmask violates async-signal-safety: if an ART null-check or crash signal fires while another thread is inside dlopen, the entire process permanently deadlocks. Try clicking 'Inject Signal During dlopen' on the canvas to see the collision.
+
+00:11:38.448 --> 00:12:10.896
+Second, return-address path matching is fundamentally undecidable. Tail calls erase the caller's frame, function pointers passed through helper libraries lose their ABI identity, and libraries loaded from file descriptors like /proc/self/fd/N don't match directory rules. And in musl, libc.so is literally the dynamic linker binary itself, so OH's loader can preempt inherited shims even inside child namespaces.
+
+00:12:11.328 --> 00:12:42.288
+ADR-0011 proposes the dual-domain loader pattern, spike-gated against staging-time import renaming: OpenHarmony's ld-musl never loads or relocates Android shared libraries. Instead, OH libraries and ART stay in the OH musl domain with zero LD_PRELOAD overhead, while every Android .so is mapped and relocated exclusively by Westlake's in-process ARM64 Bionic ELF loader, libwl_bionic_loader.
+
+00:12:42.720 --> 00:13:09.384
+Because Westlake owns the Bionic loader, Android ELF features work natively on the first try: direct page-aligned mmap straight out of immutable APKs under OH SELinux labels, DT_ANDROID_RELR, packed APS2 relocations, in-process IFUNCs with zero fork() inside multi-threaded ART, null INIT_ARRAY skipping, and scrambled section-header immunity.
+
+00:13:09.816 --> 00:13:48.384
+All shared-process resources stay coherent across domains: pthread_create delegates to OH musl for one unified kernel TID; dynamic TLS uses a TLSDESC DTV while DF_STATIC_TLS carves from a corpus-measured initial-exec arena; mutexes and condvars port AOSP 15's own futex Bionic code; stdio runs AOSP OpenBSD stdio over shared Linux FDs; shared globals like environ stay single-instance; errno aliases musl's __errno_location; and signals convert on the stack through ART's thread-local sigchain.
+
+00:13:48.816 --> 00:14:06.480
+Best of all, parity is checked at build time and verified by upstream tests: automated CI gates parse every Android NDK map file, compile a dual-header struct and sysconf constant parity matrix against OH musl, and run a curated AOSP bionic-unit-tests subset inside the Android domain.
+
+00:14:07.680 --> 00:14:23.232
+Another common engineering question is graphics performance: if Android expects SurfaceFlinger and OpenHarmony uses RenderService, aren't you copying megabytes of pixels every single frame? The answer is zero pixel copies.
+
+00:14:23.664 --> 00:14:38.736
+Under the hood on ARM64 Linux, an Android AHardwareBuffer and an OpenHarmony OH_NativeBuffer are both lightweight descriptors pointing to the exact same physical GPU memory backed by a kernel DMA-BUF handle.
+
+00:14:39.168 --> 00:14:59.640
+Watch the three-slot swapchain ring spinning on screen. While OpenHarmony's RenderService scans out Slot 1 to the physical display, Android's HWUI RenderThread—or a Unity Vulkan game, or Chromium's Viz compositor—draws the next frame directly into Slot 3 in GPU VRAM.
+
+00:15:00.072 --> 00:15:22.920
+When the GPU commands are submitted, Android hands over a Linux SyncFence file descriptor. Westlake's two-faced ANativeWindow adapter translates the format enums and hands that exact buffer and fence straight to OHNativeWindow. RenderService waits on the GPU fence in hardware and composites the frame cleanly at VSync.
+
+00:15:23.352 --> 00:15:50.880
+Notice the engineering discipline here too: the top face of libnativewindow, libEGL, libGLESv3, and libvulkan speaks pure Android 15 NDK semantics—including strict sync-fence FD ownership and bounded buffer slot tracking—while the bottom face talks cleanly to OpenHarmony's graphics stack. Feel free to switch between HWUI, Vulkan, and WebView right on screen!
+
+00:15:52.080 --> 00:16:11.280
+Android apps rely heavily on Binder IPC—not just for system services, but for multi-process apps, ContentProviders, PendingIntents, and talking to Google Play Services. Yet OpenHarmony does not expose Android's /dev/binder kernel driver to apps.
+
+00:16:11.712 --> 00:16:40.512
+Westlake solves this with SocketBinder: an implementation of Android's IBinder and Parcel wire protocol running over standard Linux AF_UNIX domain sockets. When an app sends a Binder transaction with a large SQLite CursorWindow or shared buffer, SocketBinder creates a memfd sealed with F_SEAL_SHRINK and passes its file descriptor directly through the kernel using sendmsg and SCM_RIGHTS.
+
+00:16:40.944 --> 00:17:07.320
+Why is sealing and kernel credential checking so critical? Sealing with F_SEAL_SHRINK prevents a peer from truncating shared memory mid-read and triggering SIGBUS. And checking SO_PEERCRED—paired with appspawn-x's root-owned registry—guarantees that Binder.getCallingUid() reflects the true kernel-authenticated app identity, never a self-reported claim.
+
+00:17:07.752 --> 00:17:40.032
+This same SocketBinder transport powers three major capabilities: ADR-0001's shared Google Play Services process serving isolated client apps, ADR-0002 and ADR-0008's declared secondary and isolated processes tracked as AppMgr siblings so restart helpers survive primary UI death and exit cleanly together on force-stop, and ADR-0006's unprivileged Play Store PackageInstaller sessions.
+
+00:17:40.464 --> 00:18:12.552
+During a Play Store install, the unprivileged Store streams APK splits into a session, closes all write descriptors before verification, and hands read-only FDs to root westlake_installd. installd verifies APK v2 and v3 signing lineage, writes immutable versioned APKs atomically, registers the OH bundle stub, and commits the registry—making the newly installed app launchable on the very first tap.
+
+00:18:13.752 --> 00:18:30.120
+Every senior engineer eventually asks the long-term maintenance question: what happens when OpenHarmony upgrades from 6.1 to 7.0, or when Android moves from Android 15 to Android 17? Won't every OS upgrade break everything?
+
+00:18:30.552 --> 00:18:58.800
+Let's look at real measured data. Comparing OpenHarmony 6.1 against OpenHarmony 7.0, 28 of the 48 OH host firmware libraries Westlake links removed exported C++ symbols, and 42 of 48 changed their exported symbol set, alongside SceneBoard window and foreground timeout shifts. That means OpenHarmony firmware churn is actually a sharper ongoing ABI shock than Android upgrades!
+
+00:18:59.232 --> 00:19:25.512
+Westlake's architectural answer is dual-boundary isolation. On the bottom face, OH private C++ innerkits are quarantined behind thin, version-tagged C host adapters—an oh61 profile and an oh70 profile—checked automatically against firmware ABI JSON manifests in CI. Host churn stops at that adapter wall and never touches Android apps.
+
+00:19:25.944 --> 00:19:52.896
+On the top face, Android gives us strong backward compatibility. Most breaking changes in Android 16 and Android 17—such as removing the opt-out for large-screen resizability, stricter memory limits, and the new ACCESS_LOCAL_NETWORK permission—are gated on an app's targetSdkVersion via CompatChanges. Existing API 35 APKs keep running untouched!
+
+00:19:53.328 --> 00:20:37.056
+And what actually changes inside Westlake when upgrading to Android 17? Bionic only adds a small set of additive symbols in LIBC_36 and LIBC_37 plus 16-kilobyte page-size support—caught automatically by ADR-0011's build gates. And because Android's hard compatibility gate is minSdkVersion rather than targetSdkVersion, ADR-0013 triggers the API 36 and 37 rebase on measured corpus minSdk telemetry: rebasing upstream ART and frameworks, wiring adaptive large-screen resizing, and keeping Vulkan plus GLES solid across GPU stacks.
+
+00:20:38.256 --> 00:20:51.504
+We close with a question that makes or breaks real shipping platforms: there are millions of Android APKs in the wild. How can you confidently ship Westlake on OpenHarmony 7.0 without manually testing millions of apps?
+
+00:20:51.936 --> 00:21:18.312
+The secret is the same one Google uses to ship every new version of Android, and Valve uses to ship Proton: you verify the finite platform contract, not the infinite product of all apps. Millions of APKs all rest on roughly 1,300 Bionic symbols, 15 NDK libraries, ART, Android CTS semantics, and about 15 dominant app engines.
+
+00:21:18.744 --> 00:21:57.168
+ADR-0010 unifies contract verification with real app journeys in a four-layer pyramid built on westlake-harness. Layer 1 runs build-time NDK export and sysconf parity gates, OH symbol and behavioral host wire probes, and our extended static APK scanner across the corpus. Layer 2 runs upstream suites on hardware ordered by cost per finding: Khronos dEQP and libcore first, then a curated shared-library AOSP bionic-unit-tests subset, automated ADR-0012 security negative tests, and selective CTS modules.
+
+00:21:57.600 --> 00:22:23.136
+Layer 3 runs fast per-build checks on a reference set derived from populated HK1000 failure clusters—covering UI engines, Google sign-in, outside payment kits, PairIP, packers, and custom loaders. And Layer 4 keeps matrix-ordered HK1000 function journeys compared against a stock Android 15 phone as the primary product compatibility metric.
+
+00:22:23.568 --> 00:22:46.272
+The glue holding the pyramid together is the mandatory Bug-to-Contract Ratchet. Whenever a real app exposes a failure in Layer 3 or 4, you never ship a one-off app hack—you convert that root cause into a permanent Layer 1 static rule or Layer 2 conformance test, closing that entire bug class across every future APK.
+
+00:22:46.704 --> 00:23:25.320
+Combine staged dual-domain Bionic loading from ADR-0011 with single-authority launcher confinement from ADR-0012. Pair them with versioned OH 7.0 host adapters, ADR-0013's data-driven Android 17 strategy, and ADR-0010's contract-plus-journey verification. Together, running unmodified 64-bit Android apps natively on OpenHarmony becomes a principled, maintainable systems architecture. Thanks for watching, and feel free to jump back to any chapter or experiment inside the interactive labs!
+
