@@ -381,7 +381,7 @@
       rpc: "SocketBinder 通过标准 Linux AF_UNIX 域套接字序列化 Android Parcel。大块数据（SQLite CursorWindow、Bitmap）封装在带 F_SEAL_SHRINK 封印的 memfd 中经内核 SCM_RIGHTS 零拷贝传递——无需 /dev/binder，且内核 SO_PEERCRED 防止身份伪造。",
       secondary: "Play 服务或 Chromium 等应用声明了多个进程（如 :persistent、:phoenix 或 isolatedProcess=\"true\"）。遵循 ADR-0008 与 ADR-0012，辅助进程由 AppMgr 作为兄弟进程记录与托管（主 UI 退出后 :phoenix 等辅助进程可按 Android 语义存活，仅在强行停止或卸载时一并清理），并严格受限于注册表声明列表、进程数上限与独立隔离 UID。",
       install: "Play 商店全程保持非特权态！它将 APK 分包流式写入 PackageInstaller 会话、确认前关闭所有写 FD，再将只读 FD 移交 Root 的 westlake_installd。installd 校验 APK v2/v3 签名链，原子写入只读 apks/<pkg>/<ver-sha>/，向 OH BMS 注册托管 Bundle 存根并提交注册表，实现首次点击即刻启动。",
-      gms: "在统一安全底座（独立 OH UID + 鉴权 SocketBinder + 真实权限分级）之上，Westlake 清晰划分两条 Play 服务路线：轨道 1（未认证 OH 设备默认产品路线，已由 PR #188 与 GBox/华为 -hw 验证）采用共享进程 microG（Apache 2.0，完全免疫 Google uncertified_status=3 本地拦截，零手工 GSF 注册，可选配用户自行安装的官方 Play 商店）；轨道 2（选配/已注册测试板/授权硬件）采用纯 GrapheneOS 式沙箱化官方 Play 服务（零伪造、零私有白名单补丁）。两条路线均坦诚不伪造 Play Integrity DEVICE/STRONG。"
+      gms: "在统一安全底座（独立 OH UID + 鉴权 SocketBinder + 真实权限分级）之上，Westlake 按硬件类别划分两条 Play 服务路线：轨道 1（原生未认证 OH 硬件如 DAYU200/D600 的默认方案，已由 PR #188 与华为 -hw/GBox 验证）采用共享进程 microG（Apache 2.0，免疫 uncertified_status=3、零 GSF 注册，可配 Aurora/Companion 或用户自行安装的 Play 商店）；轨道 2（GrapheneOS 式沙箱化官方 Play）在刷入 OH 的原认证安卓手机上（已在 OnePlus 6 / Nord N30 / 8T 上实测，通过真实 OEM ro.product.* 身份直接获得 uncertified_status=1，无需手工 GSF 注册）开箱可用，而在原生未认证 OH 板卡上仍会触发 status=3。两条路线均不伪造 Play Integrity DEVICE/STRONG。"
     },
     upgrade: {
       a17Badge: "Android 侧：升级至 API 37 (Android 17)",

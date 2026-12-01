@@ -1059,7 +1059,7 @@
         </svg>`
     },
     gms: {
-      explain: "Over the same OS security floor (distinct OH UID + attested SocketBinder + real permission levels), Westlake cleanly separates two Play Services tracks: Track 1 (default for uncertified OH devices, proven in PR #188 & GBox/Huawei -hw) runs shared-process Apache 2.0 microG—immune to Google uncertified_status=3, zero manual GSF registration, optionally paired with user-installed Play Store. Track 2 (opt-in / BYO-GMS / registered board) runs pure GrapheneOS-style Sandboxed Official Play without local whitelist hacks. Neither spoofs Play Integrity DEVICE/STRONG.",
+      explain: "Over the same OS security floor (distinct OH UID + attested SocketBinder + real permission levels), Westlake cleanly separates two Play Services tracks matched to hardware: Track 1 (default for native uncertified OH boards like DAYU200/D600, proven in PR #188 & Huawei -hw/GBox) runs shared-process Apache 2.0 microG—immune to Google uncertified_status=3, zero GSF registration, optionally paired with Aurora/Companion or user-installed Play Store. Track 2 (GrapheneOS-style Sandboxed Official Play) works out of the box with uncertified_status=1 and zero GSF registration on previously Google-certified Android phones flashed with OH (verified on OnePlus 6 / Nord N30 / 8T via honest OEM ro.product.* identity), while native OH boards hit uncertified_status=3. Neither track spoofs Play Integrity DEVICE/STRONG.",
       svg: `
         <svg viewBox="0 0 640 225" role="img" aria-label="Play Services Hosting Tracks: microG vs GrapheneOS Sandboxed Play">
           <rect x="18" y="158" width="604" height="52" rx="10" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="1.8"/>
@@ -1067,18 +1067,18 @@
           <text x="320" y="198" text-anchor="middle" class="svg-sub">Per-App OH UID · Attested SocketBinder · Real Permissions · OH Location · HttpEngine</text>
 
           <rect x="18" y="18" width="290" height="122" rx="11" fill="var(--android-soft)" stroke="var(--android)" stroke-width="2"/>
-          <text x="163" y="42" text-anchor="middle" class="svg-label" font-size="12">Track 1 · Shared microG (Product Default)</text>
-          <text x="163" y="64" text-anchor="middle" class="svg-sub">Apache 2.0 GmsCore + Companion or User Store</text>
-          <text x="163" y="84" text-anchor="middle" class="svg-sub">✓ Immune to uncertified_status=3 (PR #188)</text>
-          <text x="163" y="104" text-anchor="middle" class="svg-sub">✓ Zero manual GSF ID registration</text>
+          <text x="163" y="42" text-anchor="middle" class="svg-label" font-size="12">Track 1 · Shared microG (Native OH Default)</text>
+          <text x="163" y="64" text-anchor="middle" class="svg-sub">Apache 2.0 GmsCore + Aurora/Companion or Store</text>
+          <text x="163" y="84" text-anchor="middle" class="svg-sub">✓ Works on uncertified OH boards (DAYU200/D600)</text>
+          <text x="163" y="104" text-anchor="middle" class="svg-sub">✓ Immune to uncertified_status=3 · Zero GSF reg</text>
           <text x="163" y="124" text-anchor="middle" fill="var(--android-dark)" class="mono" font-size="10" font-weight="700">Legally clean · Mirrors Huawei -hw / GBox</text>
 
           <rect x="332" y="18" width="290" height="122" rx="11" fill="var(--oh-soft)" stroke="var(--oh)" stroke-width="1.8"/>
           <text x="477" y="42" text-anchor="middle" class="svg-label" font-size="12">Track 2 · GrapheneOS-Style Official Play</text>
-          <text x="477" y="64" text-anchor="middle" class="svg-sub">Unmodified GMS + Store · GmsCompat hooks</text>
-          <text x="477" y="84" text-anchor="middle" class="svg-sub">Honest True Board ID (no spoofing / hacks)</text>
-          <text x="477" y="104" text-anchor="middle" class="svg-sub">⚠ Hits uncertified_status=3 on uncertified OH</text>
-          <text x="477" y="124" text-anchor="middle" fill="var(--oh-dark)" class="mono" font-size="10" font-weight="700">Opt-in BYO-GMS / Registered Board / Licensed</text>
+          <text x="477" y="64" text-anchor="middle" class="svg-sub">Unmodified GMS + Store · Honest OEM ro.product.*</text>
+          <text x="477" y="84" text-anchor="middle" class="svg-sub">✓ Certified phones on OH (OnePlus 6/N30/8T): status=1</text>
+          <text x="477" y="104" text-anchor="middle" class="svg-sub">⚠ Uncertified OH boards hit status=3 (needs GSF reg)</text>
+          <text x="477" y="124" text-anchor="middle" fill="var(--oh-dark)" class="mono" font-size="10" font-weight="700">Zero spoofing · No Integrity DEVICE/STRONG</text>
 
           <line x1="163" y1="140" x2="163" y2="158" stroke="var(--android)" stroke-width="2.5" class="flow-line"/>
           <line x1="477" y1="140" x2="477" y2="158" stroke="var(--oh)" stroke-width="2.5" class="flow-line"/>
