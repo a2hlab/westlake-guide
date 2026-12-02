@@ -150,24 +150,24 @@
     westlake: {
       badge: `<span class="badge android">Westlake's Approach · Zero VM, One OS Model</span>`,
       title: "C. Westlake: Native Runtime Integration",
-      desc: "No hypervisor, no second kernel, no second SystemServer or SurfaceFlinger. Each Android APK is registered as a real OpenHarmony bundle, spawned directly by OH AppMgr into its own process, running Android ART + Bionic bridged straight onto OH's RenderService, Audio, and WindowManager.",
+      desc: "No hypervisor, no second kernel, no second SystemServer or SurfaceFlinger. Each unmodified Android APK installs natively in OH BMS as APP_ANDROID, forks from a resident Bionic zygote-x via OH AppMgr, and runs real AOSP 17 ART + Bionic while Bionic-rebuilt oh-kit clients talk straight to OH RenderService, Audio, and SceneBoard.",
       metrics: [
         { k: "Kernels / Compositors", v: "1 Kernel · 1 Compositor" },
-        { k: "RAM Overhead", v: "Per-app ART only (~0 OS dup)" },
-        { k: "Window / AppMgr", v: "Native OH App & Window" },
-        { k: "Syscall Speed", v: "100% Native ARM64" }
+        { k: "RAM Overhead", v: "COW zygote-x (~0 OS dup)" },
+        { k: "Window / AppMgr", v: "Native APP_ANDROID + ISession" },
+        { k: "Syscall & C ABI", v: "100% Native ARM64 Bionic" }
       ],
-      insight: "Because ARM64 CPU + Linux kernel are already shared, Westlake only bridges what actually differs in userspace: Bionic↔musl ABI (ADR-0011), Launcher/Identity (ADR-0012), SocketBinder, and OH Surface/Service adapters.",
+      insight: "Because ARM64 CPU + Linux kernel are already shared, the converged ADR-0014 design runs the entire app process natively on AOSP Bionic (linker64 + ART 17), while rebuilding only OH's client stack for Bionic (oh-kit) and isolating the musl GPU driver in a narrow libmc island.",
       svg: `
-        <svg viewBox="0 0 600 320" role="img" aria-label="Westlake Native Integration Architecture">
+        <svg viewBox="0 0 600 320" role="img" aria-label="Westlake Bionic-Native Integration Architecture">
           <rect x="20" y="254" width="560" height="48" rx="10" fill="var(--kernel)" />
           <text x="300" y="276" text-anchor="middle" fill="var(--kernel-ink)" font-weight="700" font-size="13">One Shared Linux ARM64 Kernel (OH 6.1 / 7.0+)</text>
-          <text x="300" y="293" text-anchor="middle" fill="#94a3b8" class="mono" font-size="10.5">Direct ARM64 syscalls · Unified DMA-BUF GPU · AF_UNIX · futex · seccomp</text>
+          <text x="300" y="293" text-anchor="middle" fill="#94a3b8" class="mono" font-size="10.5">Direct ARM64 syscalls · Unified DMA-BUF GPU · OH IPC · futex · SELinux</text>
 
           <!-- Shared OH System Services bar -->
           <rect x="24" y="190" width="552" height="44" rx="9" fill="var(--oh-soft)" stroke="var(--oh)" stroke-width="1.6"/>
           <text x="300" y="210" text-anchor="middle" class="svg-label" font-size="12.5">One Unified OpenHarmony Platform Layer</text>
-          <text x="300" y="226" text-anchor="middle" class="svg-sub">AppMgr · BMS · SceneSessionManager (WMS) · RenderService · OHAudio · NetManager</text>
+          <text x="300" y="226" text-anchor="middle" class="svg-sub">AppMgr · BMS (APP_ANDROID) · SceneBoard (WMS) · RenderService · OHAudio · NetManager</text>
 
           <!-- Native OH App -->
           <rect x="24" y="34" width="186" height="128" rx="10" fill="var(--surface)" stroke="var(--oh)" stroke-width="1.5"/>
@@ -179,15 +179,15 @@
 
           <!-- Westlake Android App -->
           <rect x="234" y="22" width="342" height="148" rx="11" fill="var(--surface)" stroke="var(--bridge)" stroke-width="2"/>
-          <text x="405" y="42" text-anchor="middle" fill="var(--bridge)" font-weight="800" font-size="11.5" class="mono">ANDROID APK AS FIRST-CLASS OH PROCESS</text>
+          <text x="405" y="42" text-anchor="middle" fill="var(--bridge)" font-weight="800" font-size="11.5" class="mono">BIONIC-NATIVE ANDROID PROCESS (ADR-0014)</text>
 
           <rect x="248" y="52" width="314" height="46" rx="7" fill="var(--android-soft)" stroke="var(--android)" stroke-width="1.4"/>
-          <text x="405" y="72" text-anchor="middle" class="svg-label" font-size="12.5">Unmodified APK (DEX + ARM64 .so) + ART 15</text>
-          <text x="405" y="89" text-anchor="middle" class="svg-sub">Bionic ABI · Android Framework · HWUI/Vulkan</text>
+          <text x="405" y="72" text-anchor="middle" class="svg-label" font-size="12.5">Unmodified APK + AOSP 17 ART + Real Bionic</text>
+          <text x="405" y="89" text-anchor="middle" class="svg-sub">linker64 · std::__ndk1 · WebView · HWUI/Vulkan</text>
 
           <rect x="248" y="108" width="314" height="48" rx="7" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="1.5"/>
-          <text x="405" y="128" text-anchor="middle" class="svg-label" font-size="12.5">Westlake Translation Layer</text>
-          <text x="405" y="145" text-anchor="middle" class="svg-sub">Dual-Domain Bionic Loader · SocketBinder · Surface/Service Bridges</text>
+          <text x="405" y="128" text-anchor="middle" class="svg-label" font-size="12.5">oh-kit (Bionic) + Musl GPU Island (libmc)</text>
+          <text x="405" y="145" text-anchor="middle" class="svg-sub">app-bridge · liboh_binder_transport · 349-sym GPU Shim</text>
 
           <!-- Animated flows -->
           <path d="M117 162 L117 190" stroke="var(--oh)" stroke-width="2.4" class="flow-line"/>
@@ -234,40 +234,40 @@
       sub: "classes.dex · resources.arsc · lib/arm64-v8a/*.so",
       what: "The exact APK downloaded from Play Store or sideloaded—zero recompilation, zero source changes. Contains Dalvik bytecode (DEX), Android binary XML/resources, and precompiled ARM64 C/C++ shared libraries (Unity, Flutter, Chromium, Cronet, ExoPlayer, native crypto).",
       inContract: "User touches, Intents, Lifecycle callbacks, Android SDK & NDK calls.",
-      outContract: "DEX executes on ART; native .so calls enter Westlake's Bionic ELF Loader (never OH ld-musl).",
+      outContract: "DEX executes on Bionic ART 17; native .so libraries load as-is via AOSP /system/android/bin/linker64 (zero rewriting).",
       deepLink: "#simulator"
     },
     {
       id: "art",
       cls: "l-android",
-      badge: `<span class="badge android">Android Runtime</span>`,
-      title: "2. Android 15 ART + Framework JARs",
-      sub: "libart.so · libcore · framework.jar · HWUI / Skia",
-      what: "Westlake compiles AOSP 15's real ART virtual machine (interpreter, JIT, GC, JNI) and core Java framework directly for OpenHarmony ARM64/musl. Android Views, Jetpack Compose, ActivityThread, and Skia/HWUI run unmodified inside the process.",
-      inContract: "Loads APK DEX bytecode and calls OpenNativeLibrary() when Java executes System.loadLibrary().",
-      outContract: "System service calls route through Westlake's framework adapters; native library loads hand off to libwl_bionic_loader.",
+      badge: `<span class="badge android">Bionic-Native Runtime</span>`,
+      title: "2. AOSP 17 ART + Real Bionic libc + Framework",
+      sub: "libart.so (3 patches) · linker64 · Bionic libc · 14-seg boot image · HWUI/Skia",
+      what: "Under the converged ADR-0014 base, AOSP 17 r1 ART, real Bionic libc/libm/libdl, Chromium WebView, and core Android framework JARs run natively on Bionic—requiring only 3 tiny ART patches and zero Bionic-on-musl struct translation for app code.",
+      inContract: "Loads APK DEX bytecode and maps ARM64 native libraries straight through Android's own Bionic dynamic linker.",
+      outContract: "System services route through build-time OHServiceManager patches (app-bridge) into Bionic-compiled oh-kit clients.",
       deepLink: "#graphics"
     },
     {
       id: "bionic",
       cls: "l-bridge",
-      badge: `<span class="badge bridge">ADR-0011 Blueprint</span>`,
-      title: "3. Dual-Domain Bionic ABI & NDK Adapters",
-      sub: "libwl_bionic_loader · libbionic_bridge · Two-Faced NDK Shims",
-      what: "Isolates every Android .so from OpenHarmony's musl dynamic linker. Maps ELF segments directly from APK FDs, handles DT_ANDROID_RELR / APS2 / IFUNCs / TLSDESC natively, provides build-verified Bionic libc/pthreads/stdio/signals (plus sysconf/shared data), and exposes two-faced NDK libraries (libnativewindow, libEGL/GLES, libvulkan, libaaudio, libOpenSLES).",
-      inContract: "Android 15/17 Bionic & NDK ABI (build-checked struct layouts, _SC_* constants, and @LIBC..@LIBC_37 symbol versions).",
-      outContract: "Clean direct Linux ARM64 syscalls + unconditional C translations to OH public NDK surfaces.",
+      badge: `<span class="badge bridge">ADR-0014 Inverted Boundary</span>`,
+      title: "3. Bionic oh-kit Clients & Musl GPU Island (libmc)",
+      sub: "oh-kit (35 OH subsystems) · libmc (349 musl→Bionic syms) · egl-glue",
+      what: "Inverts the compatibility boundary: instead of shimming millions of Android APKs onto musl, 35 OH system-service client stacks are rebuilt with the Bionic toolchain (oh-kit), while proprietary musl GPU vendor drivers (e.g., 27 Mali libs on D600 or Mesa on OnePlus) run inside a bounded musl GPU island bridged by libmc (349 symbols).",
+      inContract: "Real AOSP Bionic & Android NDK calls from ART, WebView, and third-party APKs—plus clean two-faced NDK surface/audio adapters.",
+      outContract: "Direct OH kernel IPC/binder driver calls, Unix sockets, and shared DMA-BUF FDs into OpenHarmony system services.",
       deepLink: "#abi"
     },
     {
       id: "bridges",
       cls: "l-bridge",
-      badge: `<span class="badge bridge">Westlake Host Bridges</span>`,
-      title: "4. Launcher, Window, & SocketBinder Bridges",
-      sub: "appspawn-x · AppSchedulerAdapter · SocketBinder · OHAudio/Camera",
-      what: "Translates Android's OS-level lifecycle and IPC contracts into OpenHarmony primitives: appspawn-x handles OH AppMgr spawn requests (ADR-0012), Window/Ability adapters connect Android Activities to OH SceneSessionManager windows, and SocketBinder delivers Android Binder IPC over AF_UNIX sockets.",
+      badge: `<span class="badge bridge">Converged Host Bridges</span>`,
+      title: "4. zygote-x, app-bridge & Binder-over-OH-IPC",
+      sub: "zygote-x · BMS APP_ANDROID · app-bridge (53 domains) · liboh_binder_transport",
+      what: "Integrates Android lifecycles and IPC directly into OH: patched BMS installs unmodified APKs as APP_ANDROID, AppMgr spawns via resident zygote-x (normal_hap + TokenID), app-bridge connects Activities to SceneBoard ISession + MMI/IMF, and Binder IPC converges from SocketBinder onto liboh_binder_transport over OH IPC.",
       inContract: "Android ActivityManager, WindowManager, IBinder/Parcel, AudioTrack, MediaCodec, PackageInstaller.",
-      outContract: "Isolated version-tagged C host adapters speaking OH 6.1 / 7.0 AppMgr, ISession, RenderService, and OHAudio.",
+      outContract: "OH 7.0.0.39 AppMgr, BMS, SceneBoard, RenderService, OHAudio, and kernel-authenticated OH IPC.",
       deepLink: "#lifecycle"
     },
     {
@@ -342,42 +342,42 @@
     {
       label: "1. Tap Icon",
       title: "User Taps Android App Icon on OpenHarmony Home Screen",
-      desc: "Because westlake_installd registered a minimal OH managed bundle stub with OH's BundleManager (BMS), the Android app appears right beside native ArkTS apps on the OH launcher. Tapping calls OH StartAbility().",
+      desc: "Patched OH BMS (bm install -p → libapk_installer.so) registered the unmodified APK natively as BundleType::APP_ANDROID—zero host-HAP clone, zero .so rewriting. Tapping its icon calls OH StartAbility().",
       activeNodes: ["home", "appmgr"],
       arrow: { x1: 112, y1: 72, x2: 190, y2: 72, label: "StartAbility(pkg)" },
       hud: { pid: "not spawned", uid: "—", confinement: "Pending", owner: "OH Home → AppMgr", window: "None yet" }
     },
     {
       label: "2. Route Spawn",
-      title: "OH AppMgr Routes Spawn Request to Single-Authority appspawn-x",
-      desc: "OH AppMgr recognizes the bundle's ART runtime metadata (ADR-0008 product branch, retiring the test-board CJAppSpawn shortcut so Cangjie apps keep running) and connects to appspawn-x's dedicated init socket. appspawn-x verifies the peer via kernel SO_PEERCRED (foundation UID + AppMgr context).",
+      title: "OH AppMgr Branches on BundleType::APP_ANDROID → Resident zygote-x",
+      desc: "OH AppMgr hits its native APP_ANDROID branch (app_mgr_service_inner.cpp), skips ArkTS/Cangjie spawners, and sends an appspawn TLV request via GetAndroidSpawnClient() to OH init's on-demand resident Bionic zygote-x socket (AT_SECURE=1).",
       activeNodes: ["appmgr", "spawner"],
-      arrow: { x1: 315, y1: 72, x2: 392, y2: 72, label: "SO_PEERCRED ok" },
-      hud: { pid: "spawner (root)", uid: "0 (verified)", confinement: "Peer = foundation", owner: "appspawn-x (single daemon)", window: "None yet" }
+      arrow: { x1: 315, y1: 72, x2: 392, y2: 72, label: "AndroidSpawnClient" },
+      hud: { pid: "zygote-x (resident)", uid: "0 (appspawn)", confinement: "u:r:appspawn:s0", owner: "AppMgr → zygote-x", window: "None yet" }
     },
     {
-      label: "3. Registry Lookup",
-      title: "appspawn-x Reads Declarative Root-Owned Registry (Zero Shell Scripts)",
-      desc: "Under ADR-0012, appspawn-x reads root-owned registry/<pkg>.json (0600)—getting verified APK paths, signing certificates, declared secondary processes, and manifest permissions. No per-app spawner daemon or shell script runs.",
+      label: "3. BMS Metadata",
+      title: "Read Immutable /system/android Runtime & BMS APP_ANDROID Record",
+      desc: "Zero per-app root daemons and zero generated shell scripts. zygote-x already holds the preloaded AOSP 17 14-segment boot image and BCP in page cache, while BMS supplies the verified unmodified base.apk path, kernel UID, and OH AccessTokenEx.",
       activeNodes: ["spawner", "registry"],
-      arrow: { x1: 472, y1: 108, x2: 472, y2: 158, label: "registry/<pkg>.json" },
-      hud: { pid: "spawner (root)", uid: "BMS uid=20010042", confinement: "Verified manifest", owner: "root:root 0600 registry", window: "None yet" }
+      arrow: { x1: 472, y1: 108, x2: 472, y2: 158, label: "BMS APP_ANDROID" },
+      hud: { pid: "zygote-x (COW)", uid: "BMS uid=20010042", confinement: "Verified APK + Token", owner: "/system/android RO", window: "None yet" }
     },
     {
-      label: "4. Fork & Confine",
-      title: "Fork Child → Mount Namespace → AccessToken → DAC Drop → Native Seccomp",
-      desc: "appspawn-x forks the app process, isolates its mount namespace (read-only runtime + read-only apks/<pkg>/<ver>/ + private 0700 data dir), applies its OH AccessToken, sets PR_SET_NO_NEW_PRIVS, drops to app UID, installs native fail-closed seccomp, and hands over an inherited socketpair FD.",
+      label: "4. Fork & Specialize",
+      title: "COW Fork → SetSelfTokenID → setresuid → HapDomainSetcontext(normal_hap)",
+      desc: "zygote-x forks with copy-on-write ART pages and executes oh_os_Zygote.cpp specialization before any app code runs: SetSelfTokenID (via Bionic oh-kit/appsec), DAC drop (setresgid/setresuid to app UID), SELinux transition to normal_hap:s0, and seccomp confinement.",
       activeNodes: ["spawner", "child"],
-      arrow: { x1: 392, y1: 96, x2: 295, y2: 185, label: "fork() + confine" },
-      hud: { pid: "pid=4821", uid: "20010042 (app)", confinement: "NoNewPrivs=1 · Seccomp=2", owner: "0700 app sandbox", window: "None yet" }
+      arrow: { x1: 392, y1: 96, x2: 295, y2: 185, label: "fork() + specialize" },
+      hud: { pid: "pid=4821", uid: "20010042 (app)", confinement: "normal_hap:s0 · TokenID", owner: "0700 app sandbox", window: "None yet" }
     },
     {
-      label: "5. ART + Direct mmap",
-      title: "ART Boots APK & libwl_bionic_loader Directly mmaps Native .so From APK",
-      desc: "Now fully unprivileged, the child opens stderr.log (0600) in its private dir, starts Android 15 ART, attaches to OH AppMgr (AttachApplication), and maps unmodified ARM64 .so libraries straight from the read-only APK via ADR-0011's Bionic loader.",
+      label: "5. Native Bionic Load",
+      title: "AOSP 17 ART Attaches to AppMgr & Bionic linker64 Loads APK .so As-Is",
+      desc: "Now unprivileged in normal_hap, the child runs real AOSP 17 ART, attaches to OH AppMgr via Bionic oh-kit, and loads unmodified ARM64 .so libraries straight through /system/android/bin/linker64—zero .so rewriting and zero Bionic-on-musl struct shimming.",
       activeNodes: ["child", "appmgr"],
       arrow: { x1: 235, y1: 168, x2: 235, y2: 108, label: "AttachApplication" },
-      hud: { pid: "pid=4821", uid: "20010042 (app)", confinement: "Dual-Domain ELF active", owner: "RO APK mmap", window: "Activity creating" }
+      hud: { pid: "pid=4821", uid: "20010042 (app)", confinement: "Native Bionic linker64", owner: "Unmodified base.apk", window: "Activity creating" }
     },
     {
       label: "6. Window Session",
@@ -436,28 +436,28 @@
           <text x="252" y="84" text-anchor="middle" class="svg-sub">foundation · BMS</text>
         </g>
 
-        <!-- appspawn-x -->
+        <!-- zygote-x -->
         <g class="${nodeCls("spawner")}">
           <rect x="392" y="34" width="206" height="74" rx="10" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="2"/>
-          <text x="495" y="62" text-anchor="middle" class="svg-label" font-size="12.5">appspawn-x (Single Root)</text>
-          <text x="495" y="80" text-anchor="middle" class="svg-sub">AppMgr ART Socket · SO_PEERCRED</text>
-          <text x="495" y="96" text-anchor="middle" class="svg-sub">No router · No run.sh</text>
+          <text x="495" y="62" text-anchor="middle" class="svg-label" font-size="12.5">zygote-x (Resident Bionic)</text>
+          <text x="495" y="80" text-anchor="middle" class="svg-sub">APP_ANDROID Socket · AT_SECURE</text>
+          <text x="495" y="96" text-anchor="middle" class="svg-sub">COW ART 17 · No run.sh</text>
         </g>
 
-        <!-- Root Registry & Immutable APKs -->
+        <!-- Immutable Runtime & BMS APKs -->
         <g class="${nodeCls("registry")}">
           <rect x="392" y="158" width="206" height="66" rx="10" fill="var(--surface)" stroke="var(--kernel)" stroke-width="1.8"/>
-          <text x="495" y="185" text-anchor="middle" class="svg-label" font-size="12">Root Registry &amp; APKs</text>
-          <text x="495" y="203" text-anchor="middle" class="svg-sub">registry/&lt;pkg&gt;.json (0600)</text>
-          <text x="495" y="217" text-anchor="middle" class="svg-sub">apks/&lt;pkg&gt;/&lt;ver&gt;/ (0644 RO)</text>
+          <text x="495" y="185" text-anchor="middle" class="svg-label" font-size="12">BMS + /system/android</text>
+          <text x="495" y="203" text-anchor="middle" class="svg-sub">APP_ANDROID · real certs</text>
+          <text x="495" y="217" text-anchor="middle" class="svg-sub">Unmodified base.apk (RO)</text>
         </g>
 
         <!-- Forked App Process -->
         <g class="${nodeCls("child")}">
           <rect x="148" y="168" width="166" height="78" rx="10" fill="var(--android-soft)" stroke="var(--android)" stroke-width="2"/>
-          <text x="231" y="194" text-anchor="middle" class="svg-label" font-size="12.5">Android App Process</text>
-          <text x="231" y="212" text-anchor="middle" class="svg-sub">ART 15 + Bionic Loader</text>
-          <text x="231" y="229" text-anchor="middle" class="svg-sub">app_uid · Mount NS · Seccomp</text>
+          <text x="231" y="194" text-anchor="middle" class="svg-label" font-size="12.5">Bionic App Process</text>
+          <text x="231" y="212" text-anchor="middle" class="svg-sub">AOSP 17 ART + linker64</text>
+          <text x="231" y="229" text-anchor="middle" class="svg-sub">normal_hap · TokenID · oh-kit</text>
         </g>
 
         <!-- RenderService -->
@@ -560,17 +560,17 @@
             ]
           },
           {
-            label: "libbionic_bridge Unconditional Stack Translator (Async-Signal-Safe)",
-            size: "Pure stack copy · 0 locks · 0 dladdr()",
+            label: "Real AOSP Bionic libc.so (ADR-0014 Bionic-Native Process)",
+            size: "Zero Bionic↔musl translation needed for apps!",
             segs: [
-              { w: 34, cls: "s-bridge", t: "Convert 8B ↔ kernel rt_sigaction", s: "ARM64 kernel ABI identical" },
-              { w: 34, cls: "s-bridge", t: "Reorder handler / flags / mask", s: "Zero heap alloc" },
-              { w: 32, cls: "s-bridge", t: "Register via ART sigchain", s: "Thread-safe" }
+              { w: 34, cls: "s-android", t: "Native Bionic sigaction()", s: "Direct 32 B struct" },
+              { w: 34, cls: "s-bridge", t: "Direct ARM64 rt_sigaction", s: "Same Linux kernel ABI" },
+              { w: 32, cls: "s-android", t: "Native ART sigchain", s: "0 locks · 0 dladdr()" }
             ]
           }
         ],
         calloutCls: "android",
-        result: "✓ Exact & Async-Signal-Safe: Under ADR-0011, Android DSOs bind exclusively to libbionic_bridge's sigaction(). It converts the 32-byte struct directly to the Linux ARM64 kernel layout via ART's sigchain with zero locks and zero stack overflow."
+        result: "✓ Eliminated by Construction (ADR-0014): In a Bionic-native process (/system/android/bin/linker64), Android DSOs call real AOSP Bionic sigaction() directly against the ARM64 Linux kernel—zero stack smash, zero caller guessing, and zero Bionic-on-musl translation layer."
       }
     },
     addrinfo: {
@@ -606,27 +606,27 @@
       bridge: {
         lanes: [
           {
-            label: "libbionic_bridge getaddrinfo() → Calls OH musl internally (keeps OH DNS policy)",
-            size: "Translates hints, swaps fields, maps EAI_*",
+            label: "Real AOSP Bionic getaddrinfo() + Bionic oh-kit NetConn Integration",
+            size: "Native Bionic layout & BSD EAI_* codes",
             segs: [
-              { w: 34, cls: "s-bridge", t: "AI_* flags Bionic → musl", s: "AI_ADDRCONFIG 0x400 → 0x20" },
-              { w: 33, cls: "s-bridge", t: "Deep-copy into Bionic layout", s: "canonname +32, addr +40" },
-              { w: 33, cls: "s-bridge", t: "Map EAI_* (-2 → +8) + gai_strerror", s: "BSD positive codes" }
+              { w: 34, cls: "s-android", t: "Real Bionic DNS Resolver", s: "Native AI_* & EAI_* codes" },
+              { w: 33, cls: "s-bridge", t: "OH NetManager DNS Config", s: "Via Bionic oh-kit/netconn" },
+              { w: 33, cls: "s-android", t: "Native Bionic freeaddrinfo()", s: "Zero struct swap or copy" }
             ]
           },
           {
-            label: "Every Android DSO Gets Consistent Bionic Allocation & freeaddrinfo()",
+            label: "Every Android DSO Gets Exact Bionic Layout Natively",
             size: "Zero cross-DSO mismatch possible",
             segs: [
               { w: 30, cls: "s-android", t: "flags/fam/type/proto/len", s: "24B" },
-              { w: 28, cls: "s-android", t: "ai_canonname (char*)", s: "+32 (exact)" },
-              { w: 28, cls: "s-android", t: "ai_addr (sockaddr*)", s: "+40 (exact)" },
+              { w: 28, cls: "s-android", t: "ai_canonname (char*)", s: "+32 (native)" },
+              { w: 28, cls: "s-android", t: "ai_addr (sockaddr*)", s: "+40 (native)" },
               { w: 14, cls: "s-android", t: "ai_next", s: "+48" }
             ]
           }
         ],
         calloutCls: "android",
-        result: "✓ Coherent Across All DSOs: Because every Android DSO resolves both getaddrinfo() and freeaddrinfo() from libbionic_bridge, DSO A can safely resolve a host and hand struct addrinfo* to DSO B to read and free—while OH's NetManager still handles DNS underneath."
+        result: "✓ Native Bionic Everywhere: Every Android DSO resolves and frees struct addrinfo directly via AOSP Bionic libc.so—zero pointer-swap wrappers, zero cross-DSO heap corruption, while OH NetManager DNS policy applies via Bionic oh-kit."
       }
     },
     opensles: {
@@ -701,16 +701,16 @@
       bridge: {
         lanes: [
           {
-            label: "ADR-0011: Single AOSP OpenBSD stdio inside libbionic_bridge + Isolated libc++_shared.so",
-            size: "Full OpenBSD stdio over shared Linux FDs 0, 1, 2",
+            label: "ADR-0014: Real AOSP Bionic stdio (__sF) & Native linker64 Namespace (Isolated GPU OH libc++)",
+            size: "Native Bionic OpenBSD stdio + Isolated musl GPU island",
             segs: [
-              { w: 50, cls: "s-android", t: "Real Bionic OpenBSD stdio + __sF[3]", s: "Covers every FILE* function over Linux FDs" },
-              { w: 50, cls: "s-bridge", t: "Bionic Linker Namespace Isolation", s: "APK binds strictly to its own std::__ndk1" }
+              { w: 50, cls: "s-android", t: "Real AOSP Bionic libc + __sF[3] + std::__ndk1", s: "Default Bionic app namespace" },
+              { w: 50, cls: "s-oh", t: "OH libc++ (std::__h) Quarantined in GPU Island", s: "Only libGLES_mali + 27 vendor libs via libmc" }
             ]
           }
         ],
         calloutCls: "android",
-        result: "✓ Stdio & C++ ABI Isolation: Because Android NDK APIs exchange integer FDs—never FILE*—compiling AOSP's own OpenBSD stdio over Linux FDs covers full Bionic stdio (including __sF, fgets, fgetc, funopen, flockfile, getline), while the Bionic loader keeps std::__ndk1 completely isolated from OH's std::__h."
+        result: "✓ Native Stdio & Clean C++ Isolation: Android apps get real AOSP Bionic stdio (__sF, funopen, flockfile) and native std::__ndk1 out of the box—while OH's musl libc++ (std::__h) is quarantined strictly inside the isolated GPU driver namespace behind libmc."
       }
     }
   };
@@ -761,91 +761,87 @@
   renderAbiLab();
 
   /* ------------------------------------------------------------------------
-     4B. Chapter 4 Lab B: LD_PRELOAD Guessing vs ADR-0011 Dual-Domain Loader
+     4B. Chapter 4 Lab B: Musl-Host LD_PRELOAD Shim vs ADR-0014 Bionic-Native Process
      ------------------------------------------------------------------------ */
   const LOADER_MODES = {
     preload: {
       svg: `
-        <svg viewBox="0 0 640 280" role="img" aria-label="Naive LD_PRELOAD architecture showing deadlock and misrouting">
+        <svg viewBox="0 0 640 280" role="img" aria-label="Legacy musl host + LD_PRELOAD architecture showing deadlock and unbounded shim burden">
           <rect x="20" y="16" width="600" height="248" rx="12" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.6" stroke-dasharray="6 4"/>
-          <text x="320" y="38" text-anchor="middle" fill="var(--danger)" font-weight="800" font-size="11.5" class="mono">ONE SHARED OH ld-musl SCOPE + LD_PRELOAD INTERPOSER</text>
+          <text x="320" y="38" text-anchor="middle" fill="var(--danger)" font-weight="800" font-size="11.5" class="mono">MUSL HOST PROCESS + LD_PRELOAD SHIM (CHASES INFINITE APKs)</text>
 
-          <rect x="42" y="56" width="160" height="58" rx="8" fill="var(--android-soft)" stroke="var(--android)"/>
-          <text x="122" y="80" text-anchor="middle" class="svg-label" font-size="12">Android .so</text>
-          <text x="122" y="98" text-anchor="middle" class="svg-sub">or /proc/self/fd/N</text>
+          <rect x="42" y="56" width="168" height="58" rx="8" fill="var(--android-soft)" stroke="var(--android)"/>
+          <text x="126" y="80" text-anchor="middle" class="svg-label" font-size="12">Millions of APK .so</text>
+          <text x="126" y="98" text-anchor="middle" class="svg-sub">WebView / Packers / NDK</text>
 
-          <rect x="438" y="56" width="160" height="58" rx="8" fill="var(--oh-soft)" stroke="var(--oh)"/>
-          <text x="518" y="80" text-anchor="middle" class="svg-label" font-size="12">OH Host Library</text>
-          <text x="518" y="98" text-anchor="middle" class="svg-sub">Holding ld-musl lock</text>
+          <rect x="430" y="56" width="168" height="58" rx="8" fill="var(--oh-soft)" stroke="var(--oh)"/>
+          <text x="514" y="80" text-anchor="middle" class="svg-label" font-size="12">OH Host Library</text>
+          <text x="514" y="98" text-anchor="middle" class="svg-sub">Holding ld-musl lock</text>
 
-          <rect x="195" y="136" width="250" height="54" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.8"/>
-          <text x="320" y="159" text-anchor="middle" class="svg-label" font-size="12">LD_PRELOAD Shim (sigaction/fopen)</text>
-          <text x="320" y="177" text-anchor="middle" fill="var(--danger)" class="mono" font-size="10.5" font-weight="700">Calls dladdr(return_addr) → GRABS LOADER LOCK!</text>
+          <rect x="180" y="136" width="280" height="54" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.8"/>
+          <text x="320" y="159" text-anchor="middle" class="svg-label" font-size="12">506+ Symbol Bionic-on-musl Shim</text>
+          <text x="320" y="177" text-anchor="middle" fill="var(--danger)" class="mono" font-size="10.5" font-weight="700">dladdr() Deadlocks · ELF Rewrites · Endless Chase</text>
 
-          <rect x="215" y="210" width="210" height="38" rx="8" fill="var(--oh-soft)" stroke="var(--oh)"/>
+          <rect x="205" y="210" width="230" height="38" rx="8" fill="var(--oh-soft)" stroke="var(--oh)"/>
           <text x="320" y="233" text-anchor="middle" class="svg-label" font-size="12">OH musl libc.so (152B structs)</text>
 
-          <path d="M122 114 L250 136" stroke="var(--danger)" stroke-width="2.5" class="flow-line"/>
-          <path d="M518 114 L390 136" stroke="var(--oh)" stroke-width="2.2" class="flow-line"/>
+          <path d="M126 114 L250 136" stroke="var(--danger)" stroke-width="2.5" class="flow-line"/>
+          <path d="M514 114 L390 136" stroke="var(--oh)" stroke-width="2.2" class="flow-line"/>
           <path d="M320 190 L320 210" stroke="var(--danger)" stroke-width="2.5" class="flow-line"/>
-          <circle r="4.5" fill="var(--danger)"><animateMotion dur="1.3s" repeatCount="indefinite" path="M122 114 L250 136 L320 210"/></circle>
+          <circle r="4.5" fill="var(--danger)"><animateMotion dur="1.3s" repeatCount="indefinite" path="M126 114 L250 136 L320 210"/></circle>
         </svg>`,
       points: [
-        { b: "danger", t: "Signal-Handler Deadlock", p: "Calling dladdr() inside sigaction()/sigprocmask() grabs musl's loader lock. If an ART/crash signal arrives while another thread is in dlopen(), the process hangs forever." },
-        { b: "danger", t: "Undecidable Caller Guessing", p: "Tail calls, function pointers passed across C++ helpers, and /proc/self/fd/N libraries defeat path-matching—silently routing Bionic callers to musl's 152-byte structs." },
-        { b: "warn", t: "Live ELF Rewriting & fork()", p: "Working around musl's missing DT_ANDROID_RELR / APS2 / IFUNC / null INIT_ARRAY support forces runtime ELF file copying and fork() inside multi-threaded ART dlopen()." }
+        { b: "danger", t: "Signal-Handler Deadlock", p: "Calling dladdr() inside sigaction()/sigprocmask() grabs musl's loader lock. If a signal fires during dlopen() or STW-GC, the process deadlocks." },
+        { b: "danger", t: "Unbounded Third-Party Surface", p: "Even a custom dual-domain Bionic loader inside a musl host must maintain a musl-ported ART fork plus an in-process ELF/Bionic reimplementation chasing millions of APKs." },
+        { b: "warn", t: "Live ELF Rewriting & fork()", p: "Working around musl's missing DT_ANDROID_RELR / APS2 / IFUNC / null INIT_ARRAY forces runtime ELF copies or offline binary rewriting." }
       ]
     },
     dual: {
       svg: `
-        <svg viewBox="0 0 640 280" role="img" aria-label="ADR-0011 Dual-Domain Bionic Loader Architecture">
-          <!-- OH Domain -->
-          <rect x="20" y="18" width="276" height="244" rx="12" fill="var(--oh-soft)" stroke="var(--oh)" stroke-width="1.8"/>
-          <text x="158" y="40" text-anchor="middle" fill="var(--oh-dark)" font-weight="800" font-size="11.5" class="mono">OH / MUSL DOMAIN (OH ld-musl)</text>
+        <svg viewBox="0 0 640 280" role="img" aria-label="ADR-0014 Converged Bionic-Native Process + oh-kit + Musl GPU Island">
+          <!-- Left: Bionic-Native App Process (Main World) -->
+          <rect x="18" y="18" width="368" height="244" rx="12" fill="var(--android-soft)" stroke="var(--android)" stroke-width="2"/>
+          <text x="202" y="39" text-anchor="middle" fill="var(--android-dark)" font-weight="800" font-size="11.5" class="mono">BIONIC-NATIVE PROCESS (/system/android/bin/linker64)</text>
 
-          <rect x="40" y="56" width="236" height="48" rx="8" fill="var(--surface)" stroke="var(--oh)"/>
-          <text x="158" y="77" text-anchor="middle" class="svg-label" font-size="12">ART (libart.so) &amp; OH Frameworks</text>
-          <text x="158" y="94" text-anchor="middle" class="svg-sub">std::__h · Native OH Services</text>
+          <rect x="34" y="54" width="336" height="52" rx="8" fill="var(--surface)" stroke="var(--android)"/>
+          <text x="202" y="75" text-anchor="middle" class="svg-label" font-size="12">Unmodified APKs · AOSP 17 ART (3 patches) · WebView</text>
+          <text x="202" y="92" text-anchor="middle" class="svg-sub">Real Bionic libc · RELR/APS2/IFUNC · std::__ndk1 · Zero .so rewrite</text>
 
-          <rect x="40" y="196" width="236" height="48" rx="8" fill="var(--surface)" stroke="var(--oh)"/>
-          <text x="158" y="217" text-anchor="middle" class="svg-label" font-size="12">OH /system/lib64/libc.so (musl)</text>
-          <text x="158" y="234" text-anchor="middle" class="svg-sub">Zero LD_PRELOAD · Zero overhead</text>
+          <rect x="34" y="122" width="336" height="56" rx="8" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="1.8"/>
+          <text x="202" y="144" text-anchor="middle" class="svg-label" font-size="12">oh-kit (35 OH Client Subsystems Rebuilt for Bionic)</text>
+          <text x="202" y="162" text-anchor="middle" class="svg-sub">samgr · ipc · wms · rs · mmi · imf · audio · bms · ability</text>
 
-          <path d="M158 104 L158 196" stroke="var(--oh)" stroke-width="2.4" class="flow-line"/>
-          <circle r="4" fill="var(--oh)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M158 104 L158 196"/></circle>
+          <rect x="34" y="196" width="336" height="48" rx="8" fill="var(--kernel)"/>
+          <text x="202" y="217" text-anchor="middle" fill="var(--kernel-ink)" font-weight="700" font-size="11.5">Direct Linux ARM64 Syscalls + OH Kernel IPC / DMA-BUF</text>
+          <text x="202" y="233" text-anchor="middle" fill="#94a3b8" class="mono" font-size="9.5">Zero Bionic-on-musl shim for any Android app or ART</text>
 
-          <!-- Android Domain -->
-          <rect x="336" y="18" width="284" height="244" rx="12" fill="var(--android-soft)" stroke="var(--android)" stroke-width="1.8"/>
-          <text x="478" y="40" text-anchor="middle" fill="var(--android-dark)" font-weight="800" font-size="11.5" class="mono">ANDROID DOMAIN (libwl_bionic_loader)</text>
+          <path d="M202 106 L202 122" stroke="var(--android)" stroke-width="2.5" class="flow-line"/>
+          <path d="M202 178 L202 196" stroke="var(--bridge)" stroke-width="2.5" class="flow-line"/>
 
-          <rect x="356" y="56" width="244" height="54" rx="8" fill="var(--surface)" stroke="var(--android)"/>
-          <text x="478" y="78" text-anchor="middle" class="svg-label" font-size="12">APK / WebView / Superpack .so</text>
-          <text x="478" y="95" text-anchor="middle" class="svg-sub">Direct APK mmap · RELR · APS2 · std::__ndk1</text>
+          <!-- Right: Narrow Bounded Musl GPU Island -->
+          <rect x="408" y="18" width="214" height="244" rx="12" fill="var(--oh-soft)" stroke="var(--oh)" stroke-width="1.8"/>
+          <text x="515" y="39" text-anchor="middle" fill="var(--oh-dark)" font-weight="800" font-size="11" class="mono">BOUNDED MUSL GPU ISLAND</text>
 
-          <rect x="356" y="132" width="244" height="52" rx="8" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="1.8"/>
-          <text x="478" y="153" text-anchor="middle" class="svg-label" font-size="12">libbionic_bridge + NDK Adapters</text>
-          <text x="478" y="170" text-anchor="middle" class="svg-sub">Bionic ABI Domain · Zero dladdr()</text>
+          <rect x="424" y="54" width="182" height="62" rx="8" fill="var(--surface)" stroke="var(--oh)"/>
+          <text x="515" y="76" text-anchor="middle" class="svg-label" font-size="11.5">Mali / Mesa GPU Blob</text>
+          <text x="515" y="93" text-anchor="middle" class="svg-sub">27 musl vendor libs</text>
+          <text x="515" y="108" text-anchor="middle" class="svg-sub">+ OH libc++ (std::__h)</text>
 
-          <rect x="356" y="204" width="244" height="40" rx="8" fill="var(--kernel)"/>
-          <text x="478" y="228" text-anchor="middle" fill="var(--kernel-ink)" font-weight="700" font-size="11.5">Direct Linux ARM64 Syscalls (futex/rt_sig)</text>
+          <rect x="424" y="136" width="182" height="50" rx="8" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="1.6"/>
+          <text x="515" y="157" text-anchor="middle" class="svg-label" font-size="11.5">libmc + egl-glue</text>
+          <text x="515" y="174" text-anchor="middle" class="svg-sub">349 musl→Bionic syms</text>
 
-          <path d="M478 110 L478 132" stroke="var(--android)" stroke-width="2.5" class="flow-line"/>
-          <path d="M478 184 L478 204" stroke="var(--bridge)" stroke-width="2.5" class="flow-line"/>
+          <rect x="424" y="204" width="182" height="40" rx="8" fill="var(--surface)" stroke="var(--oh)"/>
+          <text x="515" y="228" text-anchor="middle" class="svg-sub">Isolated linker namespace</text>
 
-          <!-- Clean JNI & DNS/Thread Bridge across middle -->
-          <path d="M276 80 L356 80" stroke="var(--bridge)" stroke-width="2.4" class="flow-line"/>
-          <rect x="288" y="64" width="56" height="16" rx="4" fill="var(--bridge)"/>
-          <text x="316" y="75" text-anchor="middle" fill="#fff" class="mono" font-size="9.5" font-weight="700">JNI</text>
-
-          <path d="M356 164 L276 218" stroke="var(--bridge)" stroke-width="2" class="flow-line-slow"/>
-          <text x="312" y="203" text-anchor="middle" fill="var(--bridge)" class="mono" font-size="9" font-weight="700">DNS/Threads</text>
-
-          <circle r="4" fill="var(--android)"><animateMotion dur="1.2s" repeatCount="indefinite" path="M478 110 L478 204"/></circle>
+          <path d="M515 116 L515 136" stroke="var(--oh)" stroke-width="2.4" class="flow-line"/>
+          <path d="M370 150 L424 150" stroke="var(--bridge)" stroke-width="2.4" class="flow-line"/>
+          <circle r="4" fill="var(--android)"><animateMotion dur="1.3s" repeatCount="indefinite" path="M202 106 L202 196"/></circle>
         </svg>`,
       points: [
-        { b: "android", t: "Deterministic Load-Time Binding", p: "OH ld-musl never sees Android DSOs. Every Android .so resolves libc/libm/libdl/NDK strictly from libbionic_bridge at relocation time—zero dladdr(), zero tail-call or FD misrouting." },
-        { b: "bridge", t: "Zero fork() & Zero ELF Copies", p: "libwl_bionic_loader maps PT_LOAD segments straight from immutable APK FDs and natively processes DT_ANDROID_RELR, APS2, in-process IFUNCs, and null INIT_ARRAY entries." },
-        { b: "oh", t: "Build-Enforced ABI Gates", p: "CI parses every NDK .map.txt + compiles a dual-header sizeof/offsetof/_SC_* constant parity matrix against OH musl headers, paired with curated AOSP bionic-unit-tests in the Android domain." }
+        { b: "android", t: "Invert the Shim Boundary", p: "All unbounded Android code—AOSP 17 ART (only 3 patches), WebView, and millions of APK .so files—runs on real AOSP Bionic (/system/android/bin/linker64) with zero .so rewriting and zero dladdr()." },
+        { b: "bridge", t: "Finite Bionic oh-kit Clients", p: "35 OH client subsystems are recompiled for Bionic (oh-kit) so the Bionic process talks directly to OH system services over kernel IPC, sockets, and DMA-BUF FDs." },
+        { b: "oh", t: "Narrow GPU Island (libmc)", p: "Only proprietary musl GPU vendor blobs (D600 Mali: 27 libs, or OnePlus Mesa) sit in an isolated linker namespace bridged by libmc (349 musl→Bionic symbols). Refreshing one OH release + one GPU per SoC beats chasing infinite APKs." }
       ]
     }
   };
@@ -974,28 +970,29 @@
      ------------------------------------------------------------------------ */
   const IPC_SCENARIOS = {
     rpc: {
-      explain: "SocketBinder serializes Android Parcels over standard Linux AF_UNIX sockets. Large data (SQLite CursorWindows, Bitmaps) rides in an F_SEAL_SHRINK-sealed memfd transferred via kernel SCM_RIGHTS—zero copies, zero /dev/binder required, and kernel SO_PEERCRED prevents spoofing.",
+      explain: "Westlake validated cross-app Binder semantics (oneway order, callback threads, F_SEAL_SHRINK memfd + SCM_RIGHTS, 2,000-call stress) over AF_UNIX (SocketBinder). Under ADR-0014, libbinder's transport (IPCThreadState/ProcessState) moves directly onto OH IPC (liboh_binder_transport.so via Bionic oh-kit), giving kernel-authenticated IPCSkeleton::GetCallingUid() with zero /dev/binder required.",
       svg: `
-        <svg viewBox="0 0 640 215" role="img" aria-label="SocketBinder RPC with SCM_RIGHTS memfd transfer">
+        <svg viewBox="0 0 640 215" role="img" aria-label="Binder over OH IPC / SocketBinder RPC">
           <rect x="18" y="34" width="180" height="145" rx="11" fill="var(--android-soft)" stroke="var(--android)" stroke-width="1.8"/>
-          <text x="108" y="62" text-anchor="middle" class="svg-label" font-size="12.5">Client Android App</text>
-          <text x="108" y="82" text-anchor="middle" class="svg-sub">uid=20010042 (isolated)</text>
+          <text x="108" y="62" text-anchor="middle" class="svg-label" font-size="12.5">Client Bionic App</text>
+          <text x="108" y="82" text-anchor="middle" class="svg-sub">uid=20010042 (normal_hap)</text>
           <rect x="34" y="100" width="148" height="60" rx="7" fill="var(--surface)" stroke="var(--android)"/>
           <text x="108" y="122" text-anchor="middle" class="svg-label" font-size="11">IBinder.transact()</text>
-          <text x="108" y="140" text-anchor="middle" class="svg-sub">Parcel + memfd (sealed)</text>
+          <text x="108" y="140" text-anchor="middle" class="svg-sub">Parcel + FD / sealed memfd</text>
 
-          <rect x="236" y="54" width="168" height="104" rx="10" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="1.8"/>
-          <text x="320" y="80" text-anchor="middle" class="svg-label" font-size="12">SocketBinder</text>
-          <text x="320" y="100" text-anchor="middle" class="svg-sub">AF_UNIX sendmsg()</text>
-          <text x="320" y="118" text-anchor="middle" class="svg-sub">+ SCM_RIGHTS (FDs)</text>
-          <text x="320" y="136" text-anchor="middle" class="svg-sub">+ SO_PEERCRED (UID/PID)</text>
+          <rect x="236" y="48" width="168" height="116" rx="10" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="1.8"/>
+          <text x="320" y="74" text-anchor="middle" class="svg-label" font-size="11.5">OH IPC / SocketBinder</text>
+          <text x="320" y="94" text-anchor="middle" class="svg-sub">liboh_binder_transport</text>
+          <text x="320" y="112" text-anchor="middle" class="svg-sub">+ FD / F_SEAL_SHRINK</text>
+          <text x="320" y="130" text-anchor="middle" class="svg-sub">+ Kernel CallingUid</text>
+          <text x="320" y="148" text-anchor="middle" class="svg-sub">2,000-call stress contract</text>
 
           <rect x="442" y="34" width="180" height="145" rx="11" fill="var(--oh-soft)" stroke="var(--oh)" stroke-width="1.8"/>
-          <text x="532" y="62" text-anchor="middle" class="svg-label" font-size="12.5">Shared Play Host</text>
-          <text x="532" y="82" text-anchor="middle" class="svg-sub">uid=20010008 (ADR-0001)</text>
+          <text x="532" y="62" text-anchor="middle" class="svg-label" font-size="12.5">Shared Play / microG</text>
+          <text x="532" y="82" text-anchor="middle" class="svg-sub">uid=20010008 (APP_ANDROID)</text>
           <rect x="458" y="100" width="148" height="60" rx="7" fill="var(--surface)" stroke="var(--oh)"/>
           <text x="532" y="122" text-anchor="middle" class="svg-label" font-size="11">Binder.onTransact()</text>
-          <text x="532" y="140" text-anchor="middle" class="svg-sub">Verified CallingUid!</text>
+          <text x="532" y="140" text-anchor="middle" class="svg-sub">Kernel-Attested UID!</text>
 
           <line x1="198" y1="106" x2="236" y2="106" stroke="var(--bridge)" stroke-width="3" class="flow-line"/>
           <line x1="404" y1="106" x2="442" y2="106" stroke="var(--bridge)" stroke-width="3" class="flow-line"/>
@@ -1003,26 +1000,26 @@
         </svg>`
     },
     secondary: {
-      explain: "Apps like Play Services or Chromium declare multiple processes (android:process=':persistent' or isolatedProcess='true'). Under ADR-0008 and ADR-0012, secondary processes are AppMgr-tracked siblings (so restart helpers like :phoenix survive primary UI death as on Android, and terminate cleanly together on force-stop/uninstall). Spawn requests are bounded to registry-declared process names, per-app caps, and isolated UIDs.",
+      explain: "Apps like Play Services or Chromium declare multiple processes (android:process=':persistent' or isolatedProcess='true'). Under ADR-0008 and ADR-0014, OH AppMgr itself registers and spawns secondary and isolated processes via resident zygote-x (so restart helpers like :phoenix survive primary UI death, and terminate cleanly together on force-stop/uninstall).",
       svg: `
-        <svg viewBox="0 0 640 215" role="img" aria-label="Secondary Process Spawn">
+        <svg viewBox="0 0 640 215" role="img" aria-label="Secondary Process Spawn via AppMgr and zygote-x">
           <rect x="18" y="34" width="176" height="145" rx="11" fill="var(--android-soft)" stroke="var(--android)" stroke-width="1.8"/>
           <text x="106" y="64" text-anchor="middle" class="svg-label" font-size="12">Primary App Process</text>
-          <text x="106" y="84" text-anchor="middle" class="svg-sub">uid=20010042</text>
-          <text x="106" y="114" text-anchor="middle" class="svg-sub">Inherits WL_SPAWNER_FD</text>
-          <text x="106" y="132" text-anchor="middle" class="svg-sub">private socketpair</text>
+          <text x="106" y="84" text-anchor="middle" class="svg-sub">uid=20010042 (Bionic)</text>
+          <text x="106" y="114" text-anchor="middle" class="svg-sub">Requests :persistent</text>
+          <text x="106" y="132" text-anchor="middle" class="svg-sub">or isolatedProcess</text>
 
           <rect x="234" y="34" width="172" height="145" rx="11" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="1.8"/>
-          <text x="320" y="64" text-anchor="middle" class="svg-label" font-size="12">appspawn-x</text>
-          <text x="320" y="86" text-anchor="middle" class="svg-sub">Checks registry declared</text>
-          <text x="320" y="102" text-anchor="middle" class="svg-sub">processes + cap</text>
+          <text x="320" y="64" text-anchor="middle" class="svg-label" font-size="12">OH AppMgr + zygote-x</text>
+          <text x="320" y="86" text-anchor="middle" class="svg-sub">Checks BMS manifest</text>
+          <text x="320" y="102" text-anchor="middle" class="svg-sub">APP_ANDROID processes</text>
           <text x="320" y="128" text-anchor="middle" class="svg-sub">AppMgr Sibling Record</text>
           <text x="320" y="146" text-anchor="middle" class="svg-sub">Isolated UID if isolated</text>
 
           <rect x="446" y="34" width="176" height="145" rx="11" fill="var(--android-soft)" stroke="var(--android)" stroke-width="1.8"/>
           <text x="534" y="64" text-anchor="middle" class="svg-label" font-size="12">Secondary Process</text>
-          <text x="534" y="84" text-anchor="middle" class="svg-sub">com.app:service</text>
-          <text x="534" y="114" text-anchor="middle" class="svg-sub">IPC in 0700 private dir</text>
+          <text x="534" y="84" text-anchor="middle" class="svg-sub">com.app:persistent</text>
+          <text x="534" y="114" text-anchor="middle" class="svg-sub">normal_hap · OH IPC</text>
           <text x="534" y="132" text-anchor="middle" class="svg-sub">Survives UI; ends on force-stop</text>
 
           <line x1="194" y1="106" x2="234" y2="106" stroke="var(--bridge)" stroke-width="3" class="flow-line"/>
@@ -1031,27 +1028,27 @@
         </svg>`
     },
     install: {
-      explain: "Play Store stays unprivileged! It streams APK splits into a PackageInstaller session, seals all write FDs before commit, and hands read-only FDs to root westlake_installd. installd verifies APK v2/v3 signing lineage, stages atomically into root-owned apks/<pkg>/<ver-sha>/, registers the OH HAP stub via BMS, and commits registry/<pkg>.json—making the app instantly launchable on tap.",
+      explain: "Play Store / Aurora stays unprivileged! It streams APK splits into a PackageInstaller session, closes write FDs before user confirmation, and hands read-only FDs to OH's patched BMS (bm install -p → libapk_installer.so). BMS verifies real APK v2/v3 signing certs, stores base.apk unmodified with zero .so rewriting and zero host-HAP cloning, and registers BundleType::APP_ANDROID on the Home screen immediately.",
       svg: `
-        <svg viewBox="0 0 640 215" role="img" aria-label="Play Store Install Session">
+        <svg viewBox="0 0 640 215" role="img" aria-label="Play Store Native BMS APP_ANDROID Install Session">
           <rect x="18" y="34" width="170" height="145" rx="11" fill="var(--android-soft)" stroke="var(--android)" stroke-width="1.8"/>
-          <text x="103" y="64" text-anchor="middle" class="svg-label" font-size="12">Play Store (Unpriv)</text>
+          <text x="103" y="64" text-anchor="middle" class="svg-label" font-size="12">Store (Unprivileged)</text>
           <text x="103" y="86" text-anchor="middle" class="svg-sub">Downloads APK + splits</text>
           <text x="103" y="106" text-anchor="middle" class="svg-sub">Closes write FDs</text>
           <text x="103" y="126" text-anchor="middle" class="svg-sub">User confirms install</text>
 
           <rect x="226" y="34" width="188" height="145" rx="11" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="1.8"/>
-          <text x="320" y="64" text-anchor="middle" class="svg-label" font-size="12">westlake_installd (Root)</text>
+          <text x="320" y="64" text-anchor="middle" class="svg-label" font-size="12">OH BMS + libapk_installer</text>
           <text x="320" y="86" text-anchor="middle" class="svg-sub">Verifies APK v2/v3 certs</text>
-          <text x="320" y="104" text-anchor="middle" class="svg-sub">Builds verified HAP stub</text>
-          <text x="320" y="122" text-anchor="middle" class="svg-sub">Atomic apks/&lt;ver-sha&gt;/</text>
-          <text x="320" y="140" text-anchor="middle" class="svg-sub">Atomic registry/&lt;pkg&gt;.json</text>
+          <text x="320" y="104" text-anchor="middle" class="svg-sub">Copies base.apk unmodified</text>
+          <text x="320" y="122" text-anchor="middle" class="svg-sub">Zero HAP clone / .so edit</text>
+          <text x="320" y="140" text-anchor="middle" class="svg-sub">Registers APP_ANDROID</text>
 
           <rect x="452" y="34" width="170" height="145" rx="11" fill="var(--oh-soft)" stroke="var(--oh)" stroke-width="1.8"/>
-          <text x="537" y="64" text-anchor="middle" class="svg-label" font-size="12">OH BMS + Home</text>
-          <text x="537" y="88" text-anchor="middle" class="svg-sub">Assigns OH UID &amp; Token</text>
+          <text x="537" y="64" text-anchor="middle" class="svg-label" font-size="12">OH Home + AppMgr</text>
+          <text x="537" y="88" text-anchor="middle" class="svg-sub">Kernel UID + TokenID</text>
           <text x="537" y="108" text-anchor="middle" class="svg-sub">Adds Home Screen Icon</text>
-          <text x="537" y="132" text-anchor="middle" fill="var(--android-dark)" class="mono" font-size="10.5" font-weight="700">Ready to Launch!</text>
+          <text x="537" y="132" text-anchor="middle" fill="var(--android-dark)" class="mono" font-size="10.5" font-weight="700">Ready for zygote-x!</text>
 
           <line x1="188" y1="106" x2="226" y2="106" stroke="var(--bridge)" stroke-width="3" class="flow-line"/>
           <line x1="414" y1="106" x2="452" y2="106" stroke="var(--oh)" stroke-width="3" class="flow-line"/>
@@ -1129,13 +1126,13 @@
 
         <!-- Top Boundary -->
         <rect x="20" y="76" width="600" height="44" rx="9" fill="var(--bridge-soft)" stroke="${isA17 ? "var(--android)" : "var(--bridge)"}" stroke-width="${isA17 ? "2.4" : "1.6"}"/>
-        <text x="320" y="96" text-anchor="middle" class="svg-label" font-size="12">Top Boundary · ADR-0011 Bionic/NDK + AOSP ${isA17 ? "17 (API 37)" : "15 (API 35)"} ART/Framework</text>
-        <text x="320" y="112" text-anchor="middle" class="svg-sub">${isA17 ? "Additive LIBC_36/37 · 16 KB page-size safe · Adaptive resize · Vulkan + ANGLE · ACCESS_LOCAL_NETWORK" : "LIBC..LIBC_35 build-verified · AOSP 15 ART & Framework"}</text>
+        <text x="320" y="96" text-anchor="middle" class="svg-label" font-size="12">Top Boundary · Native Bionic + AOSP ${isA17 ? "17 r1 (Soong · 3 ART patches)" : "15 (API 35)"} Framework</text>
+        <text x="320" y="112" text-anchor="middle" class="svg-sub">${isA17 ? "Real LIBC_36/37 · 16 KB page-size safe · Adaptive resize · Gated SDK_INT 37 rollout" : "LIBC..LIBC_35 verified · CompatChanges preserve legacy APKs"}</text>
 
         <!-- Bottom Boundary -->
         <rect x="20" y="134" width="600" height="44" rx="9" fill="var(--bridge-soft)" stroke="${isOH7 ? "var(--oh)" : "var(--bridge)"}" stroke-width="${isOH7 ? "2.4" : "1.6"}"/>
-        <text x="320" y="154" text-anchor="middle" class="svg-label" font-size="12">Bottom Boundary · Versioned C Host Adapters (${isOH7 ? "oh70" : "oh61"} Profile)</text>
-        <text x="320" y="170" text-anchor="middle" class="svg-sub">${isOH7 ? "Absorbs 28/48 OH C++ symbol removals + SceneBoard ISession & lifecycle updates!" : "Translates OH 6.1 AppMgr, ISession, BufferHandle, OHAudio"}</text>
+        <text x="320" y="154" text-anchor="middle" class="svg-label" font-size="12">Bottom Boundary · Bionic oh-kit + libmc GPU Island (${isOH7 ? "OH 7.0.0.39" : "OH 6.1"})</text>
+        <text x="320" y="170" text-anchor="middle" class="svg-sub">${isOH7 ? "Absorbs 28/48 OH C++ symbol removals via oh-kit (35 kits) + 38 ohos_patches + libmc!" : "Mirrored ohos_patches + oh-kit shield Android APKs from OH innerkits"}</text>
 
         <!-- OH Host Layer -->
         <rect x="20" y="192" width="600" height="44" rx="9" fill="${isOH7 ? "var(--warn-soft)" : "var(--oh-soft)"}" stroke="var(--oh)" stroke-width="1.8"/>
@@ -1153,15 +1150,15 @@
         <span class="badge android">${zu ? (isA17 ? zu.a17Badge : zu.a15Badge) : ("Android Side: " + (isA17 ? "Upgraded to API 37 (Android 17)" : "Baseline API 35 (Android 15)"))}</span>
         <h4 style="margin-top:0.45rem;">${zu ? (isA17 ? zu.a17Title : zu.a15Title) : (isA17 ? "Contained Inside Westlake's Top Layer" : "Strong Backward Compatibility")}</h4>
         <p>${zu ? (isA17 ? zu.a17Body : zu.a15Body) : (isA17
-          ? "Bionic ABI only adds a handful of symbols (<code>LIBC_36</code>/<code>LIBC_37</code>). Because <code>minSdkVersion</code> (not <code>targetSdkVersion</code>) is the installability gate, ADR-0013 triggers the API 36/37 rebase on measured corpus <code>minSdk</code> telemetry—rebasing ART/<code>frameworks/base</code>, supporting large-screen resize and Safer Native DCL read-only <code>.so</code>s while existing API ≤35 APKs keep running."
-          : "Android maintains strict backward compatibility: apps raising <code>targetSdkVersion</code> still run on API 35 while <code>minSdkVersion ≤ 35</code>, and keeping Westlake's upstream AOSP diff minimal makes future upgrades predictable.")}</p>
+          ? "ADR-0014 convergence brings <strong>AOSP 17 r1 (Soong, Bionic ART with just 3 patches)</strong> forward immediately, giving native <code>LIBC_36</code>/<code>LIBC_37</code> and Safer Native DCL read-only <code>.so</code> support. Advertising <code>SDK_INT == 37</code> stays gated on API 37 Google flows and D600 large-screen resizability verification while existing API ≤35 APKs keep running untouched."
+          : "Android maintains strict backward compatibility: apps raising <code>targetSdkVersion</code> still run while <code>minSdkVersion ≤ 35</code>, and keeping AOSP patches small (68 mirrored patch files, only 3 in ART) makes annual AOSP rebases routine.")}</p>
       </div>
       <div class="mini-card">
         <span class="badge oh">${zu ? (isOH7 ? zu.oh7Badge : zu.oh6Badge) : ("OH Side: " + (isOH7 ? "OH 7.0 Host Churn Absorbed!" : "OH 6.1 Baseline"))}</span>
         <h4 style="margin-top:0.45rem;">${zu ? (isOH7 ? zu.oh7Title : zu.oh6Title) : (isOH7 ? "Why OH Upgrades Are the Bigger Shock" : "Isolating OH Private Innerkits")}</h4>
         <p>${zu ? (isOH7 ? zu.oh7Body : zu.oh6Body) : (isOH7
-          ? "Measured across OH 6.1 → 7.0: <strong>28 of 48 linked OH host libraries (58%)</strong> removed exported C++ symbols (42/48 changed any symbol; 13 only added), plus behavioral foreground/lifecycle shifts and new <code>libwm_lite.z.so</code>. Confining OH private innerkits behind thin versioned C host adapters + symbol and behavioral wire-contract probes keeps Android apps insulated."
-          : "OH public NDK APIs are stable, whereas OH private C++ innerkits (AppMgr, AbilityMgr, SceneBoard) change every major release. Isolating them at the bottom face prevents host churn from rippling upward.")}</p>
+          ? "Measured across OH 6.1 → 7.0: <strong>28 of 48 linked OH host libraries (58%)</strong> removed exported C++ symbols (42/48 changed any symbol; 13 only added), plus foreground half-timeout shifts. Under ADR-0014, refreshing the finite <code>oh-kit</code> client set (35 subsystems) + GPU island <code>libmc</code> + mirrored <code>ohos_patches</code> absorbs OH churn without touching Android apps."
+          : "OH public NDK APIs are stable, whereas OH private C++ innerkits (AppMgr, AbilityMgr, SceneBoard) change every major release. Isolating them behind Bionic <code>oh-kit</code> + mirrored patches prevents host churn from rippling upward.")}</p>
       </div>`;
   }
 
@@ -1245,40 +1242,40 @@
       name: "Jetpack Compose / Material App",
       meta: "Kotlin · DEX · HWUI · OkHttp",
       verdict: `<span class="badge android">Tier 1 · Runs Natively</span>`,
-      chain: ["APK (DEX)", "ART 15/17", "HWUI + Skia", "ANativeWindow Shim", "OH RenderService"],
-      notes: "Pure Kotlin/Java + Compose runs directly on Westlake's compiled ART and HWUI/Skia RenderThread with zero-copy DMA-BUF surfaces and native OH window focus/IME. On Android 17, full OH WindowManager resize + WindowInsets support keeps tablet/foldable layouts adaptive."
+      chain: ["APK (DEX)", "AOSP 17 Bionic ART", "HWUI + Skia", "oh-kit + libmc GPU Island", "OH RenderService"],
+      notes: "Pure Kotlin/Java + Compose runs directly on Bionic-native AOSP 17 ART and HWUI/Skia RenderThread with zero-copy DMA-BUF surfaces and native SceneBoard focus/IME. Adaptive large-screen resize flows through OH WindowManager."
     },
     {
       id: "flutter",
       name: "Flutter Cross-Platform App",
       meta: "libflutter.so · Impeller/Skia · NDK",
       verdict: `<span class="badge android">Tier 1 · Runs Natively</span>`,
-      chain: ["libflutter.so", "libwl_bionic_loader", "libbionic_bridge", "ANativeWindow + Vulkan/GLES", "OH RenderService"],
-      notes: "Flutter's ARM64 engine (libflutter.so) loads cleanly through ADR-0011's Bionic loader, resolves Bionic pthreads/signals/networking via libbionic_bridge, and renders straight onto OH's GPU surface via two-faced libnativewindow/EGL/Vulkan adapters."
+      chain: ["libflutter.so", "Bionic linker64 (native)", "Real Bionic libc", "egl-glue + libmc GPU Island", "OH RenderService"],
+      notes: "Flutter's ARM64 engine (libflutter.so) loads unmodified via AOSP /system/android/bin/linker64, calls real Bionic pthreads/signals/networking directly with zero C-ABI shim, and renders onto OH's GPU surface via DMA-BUF."
     },
     {
       id: "unity",
       name: "Unity / Unreal 3D Game",
       meta: "IL2CPP · Vulkan/GLES3 · Oboe/OpenSL",
       verdict: `<span class="badge android">Tier 1 · Near-Native FPS</span>`,
-      chain: ["libil2cpp.so + libunity.so", "Bionic Loader (Direct APK mmap)", "Vulkan/GLES + AAudio/OpenSL", "OH GPU & OHAudio"],
-      notes: "Large ARM64 game libraries mmap straight out of the immutable APK. Graphics commands execute directly on the GPU via Vulkan/GLES3, while Oboe/FMOD audio routes through Westlake's AAudio (OHAudio) and 4-byte↔8-byte OpenSL ES adapters."
+      chain: ["libil2cpp.so + libunity.so", "Bionic linker64 (as-is)", "Vulkan/GLES + AAudio/OpenSL", "libmc GPU Island & OHAudio"],
+      notes: "Large ARM64 game libraries load unmodified directly under Bionic linker64. Graphics commands run directly on the Mali/Mesa GPU island via DMA-BUF, while Oboe/FMOD audio routes through AAudio (oh-kit) and 4B↔8B OpenSL ES adapters."
     },
     {
       id: "webview",
       name: "Chromium / WebView-Heavy App",
-      meta: "Multi-process · DF_STATIC_TLS · Viz",
+      meta: "Multi-process · Native Bionic · Viz",
       verdict: `<span class="badge android">Tier 1 · Supported</span>`,
-      chain: ["libmonochrome.so", "Bionic Loader (Static TLS Arena)", "ASurfaceTransaction + SocketBinder", "OH RenderService + Isolated Proc"],
-      notes: "Exercises the deepest systems features: DF_STATIC_TLS sub-allocated from a corpus-measured initial-exec TLS arena, ASurfaceTransaction GPU compositing, and isolated secondary renderer processes managed by appspawn-x."
+      chain: ["libmonochrome.so", "Bionic linker64 (native TLS)", "ASurfaceTransaction + OH IPC", "OH RenderService + zygote-x"],
+      notes: "Running the whole process natively on AOSP Bionic eliminates Chromium's custom TLS and musl-shim headaches: DF_STATIC_TLS, RELRO, and std::__ndk1 work out of the box, while AppMgr + zygote-x host isolated renderer processes."
     },
     {
       id: "meta",
       name: "Heavy Native App (Superpack / Folly)",
       meta: "Runtime-unpacked .so · std::__ndk1 · epoll",
-      verdict: `<span class="badge android">Tier 1 · Supported via ADR-0011</span>`,
-      chain: ["Unpacked .so", "libwl_bionic_loader (in-proc)", "Bionic getaddrinfo + std::__ndk1", "OH NetManager + Linux epoll"],
-      notes: "Libraries unpacked at runtime load seamlessly through libwl_bionic_loader without fork()-in-dlopen or offline rewriters. Bionic struct addrinfo translation and isolated std::__ndk1 prevent C++ and DNS crashes."
+      verdict: `<span class="badge android">Tier 1 · Native Bionic (ADR-0014)</span>`,
+      chain: ["Unpacked .so", "AOSP Bionic linker64", "Native Bionic addrinfo + std::__ndk1", "OH NetManager (oh-kit) + epoll"],
+      notes: "Libraries unpacked at runtime load straight through AOSP's real Bionic linker with zero ELF rewriting, zero fork()-in-dlopen, native struct addrinfo, and isolated std::__ndk1 (OH's std::__h stays quarantined inside the GPU island)."
     },
     {
       id: "voip",

@@ -72,18 +72,18 @@
     "ch2.title": "深入单个 Westlake 应用进程：六层架构栈",
     "ch2.intro": "点击下方任意层级，查看该层运行的核心组件、所讲的 ABI 契约以及上下层数据如何交互。可以看到，Android 应用在 Westlake 中就是由 OpenHarmony 内核与系统服务直接托管的原生 OS 进程。",
     "ch2.cardTitle": "交互式架构栈浏览器 · 点击任意一层查看详情",
-    "ch2.cardBadge": "1 个 OH 进程 · 2 个严格隔离的 ELF 域",
+    "ch2.cardBadge": "1 个原生 Bionic OH 进程 · oh-kit + GPU 隔离岛",
 
     // Chapter 3
-    "ch3.num": "第 03 章 · 进程生命周期与隔离 (ADR-0008 + ADR-0012)",
+    "ch3.num": "第 03 章 · 进程生命周期与隔离 (ADR-0008 / 0012 / 0014)",
     "ch3.title": "一次点击的生命历程：从桌面图标到第一帧 Android 画面",
-    "ch3.intro": "当你在 OpenHarmony 桌面点击 Android 应用图标时，OH 的 AppMgr 将 APK 视作合法注册的 OH Bundle——为其分配独立内核 UID、OH AccessToken 与主窗口会话，同时通过专用 ART 分支将进程孵化交给单权威守护进程 appspawn-x。点击逐步演练全部 7 个阶段。",
+    "ch3.intro": "当你在 OpenHarmony 桌面点击 Android 应用图标时，补丁版 OH BMS 将未修改的 APK 原生识别为 BundleType::APP_ANDROID——分配独立内核 UID、OH AccessToken 与 SceneBoard 窗口会话，同时 OH AppMgr 直接通过常驻的 Bionic zygote-x 孵化子进程。点击逐步演练全部 7 个阶段。",
     "ch3.cardTitle": "启动流程动画 · 7 阶段状态机模拟器",
     "ch3.prev": "← 上一步",
     "ch3.play": "▶ 播放动画",
     "ch3.pause": "⏸ 暂停",
     "ch3.next": "下一步 →",
-    "ch3.ownTitle": "权限分离的所有权模型（ADR-0012 目标蓝图）",
+    "ch3.ownTitle": "权限分离的所有权模型（ADR-0012 / ADR-0014 收敛目标）",
     "ch3.ownBadge": "Root 绝不执行应用可写目录中的文件",
     "ch3.thAsset": "资产",
     "ch3.thOwner": "属主与权限模式",
@@ -91,20 +91,20 @@
     "ch3.thWhy": "安全与工程意义",
 
     // Chapter 4
-    "ch4.num": "第 04 章 · 核心系统难题 (ADR-0011)",
-    "ch4.title": "Bionic vs. musl：为什么原生代码会崩溃——以及双域加载如何消除调用方猜测",
+    "ch4.num": "第 04 章 · 核心系统难题 (ADR-0011 + ADR-0014)",
+    "ch4.title": "Bionic vs. musl：为什么原生代码会崩溃——以及为何反转到原生 Bionic 进程胜出",
     "ch4.labATitle": "实验 4A · 字节级 ABI 冲突可视化器",
     "ch4.simNaive": "💥 模拟直接调用（崩溃）",
-    "ch4.simBridge": "✓ 启用 Bionic 桥接层",
-    "ch4.labBPreload": "朴素方案：共享 ld-musl + LD_PRELOAD",
-    "ch4.labBDual": "ADR-0011：双域 Bionic 加载器",
-    "ch4.invTitle": "同一进程内两套 C ABI 和平共存的六大不变量",
-    "ch4.invBadge": "基于 ABI 对齐矩阵的编译期门禁验证",
-    "ch4.inv1Badge": "1. 线程与 TLS",
-    "ch4.inv2Badge": "2. 同步原语",
-    "ch4.inv3Badge": "3. 信号与 setjmp",
-    "ch4.inv4Badge": "4. 堆、FD 与 stdio",
-    "ch4.inv5Badge": "5. DNS 与系统属性",
+    "ch4.simBridge": "✓ 原生 Bionic 进程 (ADR-0014)",
+    "ch4.labBPreload": "旧路线：musl 宿主 + LD_PRELOAD 垫片",
+    "ch4.labBDual": "ADR-0014：原生 Bionic + oh-kit + libmc",
+    "ch4.invTitle": "收敛后的原生 Bionic 进程如何运作：六大架构支柱",
+    "ch4.invBadge": "反转垫片边界：Android 原生运行 · OH 边界有界收敛",
+    "ch4.inv1Badge": "1. 真实 AOSP 链接器",
+    "ch4.inv2Badge": "2. 原生 libc 与线程",
+    "ch4.inv3Badge": "3. Bionic oh-kit",
+    "ch4.inv4Badge": "4. musl GPU 隔离岛",
+    "ch4.inv5Badge": "5. 坦诚的工程权衡",
     "ch4.inv6Badge": "6. 双面 NDK 适配",
 
     // Chapter 5
@@ -119,8 +119,8 @@
     "ch5.stopBtn": "⏸ 停止",
 
     // Chapter 6
-    "ch6.num": "第 06 章 · 跨进程 IPC、多进程与 Google Play 服务 (ADR-0001 / 0002 / 0006)",
-    "ch6.title": "没有 /dev/binder 的 Binder：SocketBinder 与共享 Play 服务",
+    "ch6.num": "第 06 章 · 跨进程 IPC、多进程与 Google Play 服务 (ADR-0001 / 0002 / 0006 / 0014)",
+    "ch6.title": "没有 /dev/binder 的 Binder：OH IPC 传输、SocketBinder 与 Play 服务",
     "ch6.cardTitle": "交互式 IPC 与 Play 服务架构 · 观察 Parcel、FD 与 GMS 托管路线",
     "ch6.btnRpc": "发送 Binder RPC + memfd",
     "ch6.btnSec": "孵化辅助/隔离进程",
@@ -163,7 +163,7 @@
     "footer.milestones": "核心架构设计文档 (ADRs)",
     "footer.m1": "ADR-0001 / 0002 / 0006：共享 Play 服务、多进程模型、安装会话",
     "footer.m2": "ADR-0003 / 0008 / 0009：身份认证、OH 统一进程模型、OH 系统服务桥接",
-    "footer.m3": "ADR-0010 / 0011 / 0012 / 0013：功能+契约验证、双域 ABI、单权威启动器、A16/17 升级策略",
+    "footer.m3": "ADR-0010 / 0011 / 0012 / 0013 / 0014：兼容验证、原生 Bionic + oh-kit/libmc、zygote-x 与 A17 收敛",
 
     // Video page (video.html)
     "vid.badge": "交互式旁白动画视频 · 10 章精讲",
@@ -181,44 +181,44 @@
     "vid.shortcuts": "快捷键：空格 播放/暂停 · ←/→ 快退/快进 15 秒 · C 字幕 · F 全屏",
     "vid.tabChapters": "章节目录 (10)",
     "vid.tabTranscript": "同步字幕稿",
-    "vid.searchPh": "搜索旁白与字幕（如 sigaction、DMA-BUF、OH 7.0、microG）..."
+    "vid.searchPh": "搜索旁白与字幕（如 sigaction、oh-kit、libmc、zygote-x、microG）..."
   };
 
   const ZH_HTML = {
     "hero.h1": `如何零虚拟机在 <span class="accent-oh">OpenHarmony</span> 上原生运行<span class="accent-android">未修改的 Android 应用</span>`,
     "hero.lead": `Android 与 OpenHarmony 拥有不同的应用运行时、不同的 C 标准库（<strong>Bionic</strong> 与 <strong>musl</strong>）、不同的 IPC 机制和不同的窗口管理器。但二者运行在相同的 <strong>ARM64 CPU</strong> 与相同的 <strong>Linux 内核</strong>之上。本交互指南将逐字节、逐系统调用、逐渲染帧拆解 Westlake 如何桥接这两套用户态世界。`,
-    "hero.scope": `<strong>架构范围说明：</strong>本指南同时涵盖 Westlake 已落地的运行时底座（OH 上的 AOSP 15 ART、受管 OH AppMgr 启动、HWUI/EGL/OHAudio/SocketBinder 桥接）及演进中的目标架构蓝图（<strong>ADR-0011</strong> 双域 Bionic 加载器、<strong>ADR-0012</strong> 单权威启动器与权限所有权模型、<strong>ADR-0010</strong> 功能旅程+契约门禁统一验证、<strong>ADR-0013</strong> Android 16/17 升级策略）。所有提案蓝图均在文中明确标注。`,
+    "hero.scope": `<strong>架构范围说明：</strong>本指南同时涵盖 Westlake 已落地的运行时底座及收敛后的 <strong>ADR-0014</strong> 目标产品架构：<strong>原生 Bionic 应用进程</strong>（AOSP 17 ART + <code>/system/android/bin/linker64</code> + Bionic 重编的 <code>oh-kit</code> 客户端 + 有界 <code>libmc</code> musl GPU 隔离岛）、原生 OH <code>BMS APP_ANDROID</code> + <code>AppMgr → zygote-x</code> 启动（<strong>ADR-0008 / 0012 / 0014</strong>）、<strong>ADR-0010</strong> 功能+契约验证与 <strong>ADR-0013</strong> Android 16/17 策略。分阶段收敛里程碑（<code>S0</code>–<code>S3</code>）均在文中清晰标注。`,
     "ch1.intro": `当工程师第一次听说“在 OpenHarmony 上直接运行 Android APK”时，第一反应通常是重型虚拟机或独立 Linux 容器。Westlake 走了第三条路——思路更接近 Linux 上的 <strong>Wine / Proton</strong>，而且更加干净，因为双方的 CPU 指令集（ARM64）与操作系统内核（Linux）本就完全一致。`,
     "ch1.sharedP": `<strong>ARM64 (AArch64) 机器指令</strong>直接在物理 CPU 上执行。<strong>Linux 系统调用</strong>（<code>openat</code>、<code>read</code>、<code>write</code>、<code>mmap</code>、<code>futex</code>、<code>epoll</code>、<code>socket</code>、<code>rt_sigaction</code>）、<strong>文件描述符 (FD)</strong>、<strong><code>errno</code> 错误码 (1–133)</strong>、<strong>DMA-BUF GPU 显存</strong>以及<strong>内核线程</strong>在底层完全一致。`,
     "ch1.bridgedP": `<strong>应用运行时：</strong>ART (DEX 字节码) vs ArkTS。<strong>C/C++ ABI：</strong>Bionic + <code>std::__ndk1</code> vs OH musl + <code>std::__h</code>。<strong>跨进程通信：</strong>Android Binder vs OH IPC/Samgr。<strong>显示与生命周期：</strong>Activity/SurfaceFlinger vs OH AppMgr/SceneSessionManager/RenderService。<strong>系统 API：</strong>Android SDK/NDK vs OH Kits。`,
-    "ch3.r1Asset": `<strong>共享 Westlake 运行时模块 (APEX 式)</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">appspawn-x、ART、libwl_bionic_loader、JARs</span>`,
-    "ch3.r1Writer": `签名校验的 Root 更新器（单活跃版本 + 原子回滚）`,
-    "ch3.r1Why": `全设备共享同一只读镜像进入内核页缓存；应用无法篡改启动器或运行时代码，同时框架升级无需绑死整机 OTA。`,
-    "ch3.r2Asset": `<strong>声明式应用注册表</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">registry/&lt;pkg&gt;.json、package-uids</span>`,
-    "ch3.r2Writer": `仅 <code>westlake_installd</code> 原子写入`,
-    "ch3.r2Why": `零生成 Shell 脚本。保存校验后的 APK 签名证书、声明的辅助进程和稳定 UID；应用通过受控 RPC 查询包可见性 (<code>&lt;queries&gt;</code>)。`,
-    "ch3.r3Asset": `<strong>已安装 APK、分包与提取的 .so</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">apks/&lt;pkg&gt;/&lt;ver-sha&gt;/base.apk、lib/arm64/</span>`,
-    "ch3.r3Writer": `仅 <code>westlake_installd</code>（原子版本切换）`,
-    "ch3.r3Why": `只读不可变：应用可直接从 APK <code>mmap()</code> 原生 <code>.so</code>，也天然满足 Android 17 Safer Native DCL 的只读加载要求。`,
-    "ch3.r4Asset": `<strong>应用私有沙箱数据</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">files/、databases/、shared_prefs/、stderr.log</span>`,
+    "ch3.r1Asset": `<strong>只读原生 Bionic 运行时 (<code>/system/android/**</code>)</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">zygote-x、AOSP 17 ART、linker64、oh-kit、libmc、BCP JARs</span>`,
+    "ch3.r1Writer": `经签名的系统部署 / 更新器（只读）`,
+    "ch3.r1Why": `全设备由常驻 <code>zygote-x</code> 通过写时复制 (COW) 共享同一只读镜像；取消开机 <code>/data</code> 暂存，应用绝无法写入运行时路径。`,
+    "ch3.r2Asset": `<strong>OH BMS <code>APP_ANDROID</code> 原生包元数据</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">BMS 数据库 + <code>libapk_installer.so</code></span>`,
+    "ch3.r2Writer": `仅补丁版 OH BMS（<code>bm install -p</code>）`,
+    "ch3.r2Why": `零宿主 HAP 克隆、零生成 Shell 脚本。BMS 原生记录真实 APK 签名证书、权限与每包独立内核 UID。`,
+    "ch3.r3Asset": `<strong>已安装未修改 APK 与原生 <code>.so</code></strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">base.apk（原样复制）、split APK、lib/arm64/</span>`,
+    "ch3.r3Writer": `仅 BMS <code>libapk_installer</code>（原子安装）`,
+    "ch3.r3Why": `原始 APK 逐字节原样复制、零 <code>.so</code> 重写；由 AOSP Bionic <code>linker64</code> 直接加载，天然满足 Android 17 Safer Native DCL。`,
+    "ch3.r4Asset": `<strong>应用私有沙箱数据</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">files/、databases/、shared_prefs/、code_cache/</span>`,
     "ch3.r4Writer": `仅该应用 UID`,
-    "ch3.r4Why": `由每应用独立挂载命名空间、DAC、OH AccessToken 与基于 OH 基线的原生 seccomp 严密隔离；Root 绝不在此执行任何文件。`,
-    "ch4.intro": `Java/DEX 字节码由 Westlake 为 OH musl 编译的 ART 执行，最棘手的难题在于 APK 内预编译的 <strong>ARM64 C/C++ 原生共享库（<code>.so</code>）</strong>。它们针对 Android <strong>Bionic</strong> 头文件编译，而 OpenHarmony 系统层提供 <strong>musl</strong>——函数名相同，内存字节布局却截然不同。`,
-    "ch4.labBTitle": `实验 4B · 为什么 <code>LD_PRELOAD</code> 调用方猜测会失效 vs. ADR-0011 双域加载器`,
-    "ch4.inv1H": `统一 <code>tpidr_el0</code> + 双轨 TLS`,
-    "ch4.inv1P": `<code>pthread_create</code> 委托 OH musl 确保全进程共享唯一内核 TID。动态 TLS (<code>TLSDESC</code>) 通过单个 musl <code>pthread_key_t</code> 维护每线程 DTV，拥有独立 128 键池；静态 TLS (<code>DF_STATIC_TLS</code>) 从基于语料实测大小的 <code>initial-exec</code> 区域切分（同时坦承直接读取 Bionic 固定 <code>tpidr_el0</code> 槽位属于用户态边界）。`,
-    "ch4.inv2H": `移植 AOSP 15 纯 <code>futex</code> 同步原语`,
-    "ch4.inv2P": `不采用易泄漏的旁路映射表包裹 musl 互斥锁，而是直接移植 AOSP 15 Bionic 自身的 <code>futex(2)</code> 线程同步代码（约 2,438 行，将 <code>__get_thread()</code> 适配到桥接层 TLS 记录）进入 <code>libbionic_bridge</code>——零内存泄漏、精确匹配 Bionic 布局。`,
-    "ch4.inv3H": `异步信号安全翻译桥`,
-    "ch4.inv3P": `Linux ARM64 内核信号结构体完全一致。<code>libbionic_bridge</code> 在栈上完成 8 字节 ↔ 128 字节信号掩码无锁转换（零 <code>dladdr</code>、零加载器锁），并通过 ART 线程局部 <code>sigchain</code> 派发。`,
-    "ch4.inv4H": `统一堆、统一 <code>errno</code>、OpenBSD <code>stdio</code> 与共享全局数据`,
-    "ch4.inv4P": `<code>malloc/free</code> 共用 OH 分配器；内核 FD 与 ARM64 <code>errno</code> 一致（<code>__errno()</code> 直接返回 musl 的 <code>__errno_location()</code>）；AOSP OpenBSD <code>stdio</code> 运行在 Linux FD 之上，<code>environ</code> 等全局数据符号跨域别名保持单实例一致。`,
-    "ch4.inv5H": `保留 OH NetManager 策略，输出 Bionic 布局`,
-    "ch4.inv5P": `<code>libbionic_bridge</code> 内部转换提示标志后调用 OH musl <code>getaddrinfo()</code> 以遵循 OH DNS 策略，随后统一向所有 Android DSO 返回并释放 Bionic 布局的 <code>addrinfo</code>，杜绝跨库堆损坏。`,
-    "ch4.inv6H": `严格上层 Android / 下层 OH 双面适配`,
-    "ch4.inv6P": `每个 NDK 适配库（<code>libnativewindow</code>、<code>libEGL</code>、<code>libGLESv1_CM/v3</code>、<code>libvulkan</code>、<code>libaaudio</code>、<code>libOpenSLES</code>、<code>libicu</code> 等，由 NDK <code>.map.txt</code> 与 Khronos XML 自动生成）严格区分上下层类型，绝不直接强转结构体指针。`,
+    "ch3.r4Why": `由 <code>SetSelfTokenID</code>、<code>setresuid</code>、SELinux <code>normal_hap:s0</code>（<code>HapDomainSetcontext</code>）与 OH 沙箱严密隔离；Root 绝不在其中执行文件。`,
+    "ch4.intro": `在 OpenHarmony 上运行未修改 Android APK 最棘手的难题是 <strong>预编译 ARM64 C/C++ 共享库（<code>.so</code>）</strong>：它们针对 Android <strong>Bionic</strong> 头文件编译，而 OH 用户态提供 <strong>musl</strong>——函数名相同、内存布局迥异。收敛后的 <strong>ADR-0014</strong> 架构选择<strong>反转垫片边界</strong>：整个应用进程直接跑在真实 AOSP Bionic（<code>/system/android/bin/linker64</code>）上，仅用 Bionic 重编有限的 OH 客户端库（<code>oh-kit</code>），并把私有 musl GPU 驱动关进有界隔离岛（<code>libmc</code>）。`,
+    "ch4.labBTitle": `实验 4B · 为什么 musl 宿主垫片难以持续 vs. ADR-0014 原生 Bionic 进程 + <code>oh-kit</code> + <code>libmc</code>`,
+    "ch4.inv1H": `<code>/system/android/bin/linker64</code>`,
+    "ch4.inv1P": `AOSP 17 <code>libart</code>（仅 3 个轻量补丁）、Chromium WebView 与所有 APK <code>.so</code> 均由原生 Bionic 链接器直接加载——零 APK <code>.so</code> 重写，原生支持 <code>RELR</code>/<code>APS2</code>/<code>IFUNC</code>/<code>TLSDESC</code> 与精确 <code>tpidr_el0</code>。`,
+    "ch4.inv2H": `应用侧零 Bionic-on-musl 垫片`,
+    "ch4.inv2P": `应用直接调用真实 AOSP Bionic 的 <code>pthreads</code>、<code>sigaction</code>、<code>addrinfo</code>、OpenBSD <code>stdio</code>（<code>__sF</code>）与 <code>std::__ndk1</code> 直达 Linux ARM64 系统调用——从结构上消灭调用方猜测与结构体错位。`,
+    "ch4.inv3H": `用 Bionic 工具链重编 OH 客户端`,
+    "ch4.inv3P": `35 个 OpenHarmony 系统服务客户端子系统（<code>samgr</code>、<code>ipc</code>、<code>wms</code>、<code>rs</code>、<code>mmi</code>、<code>imf</code>、<code>audio</code>、<code>bms</code>、<code>ability</code> 等）以 Bionic 重编（<code>oh-kit</code>），在 Bionic 进程内直接通过内核 IPC、套接字与 DMA-BUF FD 对接 OH 服务。`,
+    "ch4.inv4H": `有界 <code>libmc</code> 垫片（349 个符号）`,
+    "ch4.inv4P": `厂商闭源 musl GPU 驱动（如 D600 Mali 的 27 个 vendor 库 + OH <code>libc++</code>，或 OnePlus Mesa）隔离在独立链接命名空间内，仅由极小的 349 符号 musl→Bionic 垫片（<code>libmc</code>）与 <code>egl-glue</code> 桥接。`,
+    "ch4.inv5H": `有界的 OH 升级维护成本`,
+    "ch4.inv5P": `<code>oh-kit</code> 目前引入了约 12.3k 个 OH 7.0 源码文件与 98 个补丁。每次 OH 大版本刷新一套有限的 <code>oh-kit</code> 与单颗 SoC 的 GPU 岛，远胜于无穷无尽地追赶数百万第三方 Android APK——并在 <code>ADR-0014</code> <code>S1</code> 阶段实测量化。`,
+    "ch4.inv6H": `清晰的音频、窗口与表面双面适配`,
+    "ch4.inv6P": `Android NDK 硬件接口（<code>ANativeWindow</code>、<code>EGL/GLES/Vulkan</code>、<code>AAudio</code>、<code>OpenSL ES</code> 4B↔8B）继续保持严格双面适配，把 Android 语义无损接入 <code>oh-kit</code> 与 GPU 隔离岛。`,
     "ch5.intro": `为什么 Westlake 跑 Android 应用不会掉到 5 FPS？因为 <strong>Android 与 OpenHarmony 之间零像素拷贝</strong>。Android 的 <code>ANativeWindow</code>/<code>AHardwareBuffer</code> 与 OH 的 <code>OHNativeWindow</code>/<code>OH_NativeBuffer</code> 本质上都是指向同一块内核 GPU 显存（<code>DMA-BUF</code>）的轻量句柄。Westlake 仅翻译元数据并将 GPU 同步栅栏 FD（SyncFence）直交 OH <code>RenderService</code>。`,
-    "ch6.intro": `Android 应用高度依赖 Binder IPC 实现多进程服务、<code>ContentProvider</code>、<code>PendingIntent</code> 及 Google Play 服务调用，而 OpenHarmony 内核并不向应用开放 <code>/dev/binder</code>。Westlake 通过标准 Linux <code>AF_UNIX</code> 域套接字实现了 <strong>SocketBinder</strong>，配合内核 <code>SCM_RIGHTS</code> 传递封装好的 <code>memfd</code>，并借由 <code>SO_PEERCRED</code> 确立不可伪造的调用方身份；同时支持在统一安全底座上灵活运行 <strong>microG</strong> 或 <strong>GrapheneOS 式沙箱化官方 Play 服务</strong>。`,
+    "ch6.intro": `Android 应用高度依赖 Binder IPC 实现多进程服务、<code>ContentProvider</code>、<code>PendingIntent</code> 及 Google Play 服务调用，而 OpenHarmony 内核并不向应用开放 <code>/dev/binder</code>。Westlake 先通过 <code>AF_UNIX</code> 套接字（<strong>SocketBinder</strong>）验证了完整语义（2,000 次压测 + <code>SCM_RIGHTS</code>），收敛后的 <strong>ADR-0014</strong> 将 <code>libbinder</code> 底层传输直接切到 <strong>OH IPC</strong>（<code>liboh_binder_transport.so</code>），获得内核签发的调用方 UID，并在同一安全底座上同时支撑 <strong>共享 microG</strong> 与 <strong>GrapheneOS 式沙箱化官方 Play</strong>。`,
     "ch7.intro": `工程师常担心：<em>“以后 Android 或 OpenHarmony 一升级，是不是所有应用都要炸？”</em> 点击切换下方双端版本号，看看<strong>双边界隔离</strong>如何把平台升级吸收在 Westlake 内部——以及为什么 OpenHarmony 宿主固件的 C++ 变动其实比 Android 升级冲击更大。`,
     "ch8.intro": `不需要也不可能靠人工扫测数百万个 APK——Google 自己也不会这么做。百万应用共同建立在<strong>有限的平台契约</strong>之上。ADR-0010 将<strong>构建期静态/ABI 门禁、上游规范套件</strong>与 <strong>HK1000 矩阵分级真实应用旅程</strong>深度融合：真实旅程负责发现跨组件问题并作为产品指标，契约门禁与<strong>缺陷棘轮</strong>负责把每一次修复永久锁死。`,
     "vid.hint": `<strong>交互提示：</strong>随时点击视频右上角的场景控制按钮——或直接点击画面里的架构节点——即可实时切换 ABI 内存布局、注入 <code>dlopen()</code> 信号死锁、单步推进零拷贝 GPU 交换链、演示 <code>SocketBinder</code> 与双端版本升级。`
@@ -268,46 +268,46 @@
         insight: "C ABI 保真度高（容器内运行真实 Bionic），但 OpenHarmony 的 AppMgr、窗口管理、通知中心、音频焦点与权限开关无法统一管控容器里的应用。"
       },
       westlake: {
-        badge: `<span class="badge android">Westlake 路线 · 零虚拟机、统一 OS 模型</span>`,
-        title: "C. Westlake：原生运行时集成",
-        desc: "无 Hypervisor、无第二内核、无第二套 SystemServer 或 SurfaceFlinger。每个 Android APK 注册为真实的 OpenHarmony Bundle，由 OH AppMgr 直接孵化独立进程，内部运行 Android ART + Bionic 并直接桥接到 OH RenderService、OHAudio 与窗口管理器。",
+        badge: `<span class="badge android">Westlake 收敛路线 · 原生 Bionic、统一 OS 模型</span>`,
+        title: "C. Westlake：原生 Bionic 运行时集成 (ADR-0014)",
+        desc: "无 Hypervisor、无第二内核、无第二套 SystemServer 或 SurfaceFlinger。未修改的 Android APK 经补丁版 OH BMS 原生安装为 APP_ANDROID，由 OH AppMgr 经常驻 Bionic zygote-x 孵化，内部直接跑真实 AOSP 17 ART + Bionic，再由 Bionic 重编的 oh-kit 客户端直连 OH RenderService、OHAudio 与 SceneBoard。",
         metrics: [
           { k: "内核 / 合成器", v: "1 个内核 · 1 个合成器" },
-          { k: "内存开销", v: "仅单应用 ART（近零重复 OS）" },
-          { k: "窗口 / 进程管理", v: "一等公民 OH 进程与窗口" },
-          { k: "指令与系统调用", v: "100% 原生 ARM64 执行" }
+          { k: "内存开销", v: "zygote-x 写时复制（近零重复 OS）" },
+          { k: "窗口 / 进程管理", v: "原生 APP_ANDROID + ISession" },
+          { k: "指令与 C ABI", v: "100% 原生 ARM64 Bionic" }
         ],
-        insight: "既然 ARM64 CPU 与 Linux 内核本就共享，Westlake 只需精准桥接用户态真正不同的契约：Bionic↔musl ABI (ADR-0011)、启动器与身份模型 (ADR-0012)、SocketBinder 以及 OH 图形/服务适配器。"
+        insight: "既然 ARM64 CPU 与 Linux 内核本就共享，ADR-0014 收敛方案让整个应用进程原生跑在 AOSP Bionic（linker64 + ART 17）上，只需把有限的 OH 客户端重编为 Bionic（oh-kit）并将 musl GPU 驱动关进有界 libmc 隔离岛。"
       }
     },
     stack: {
       apk: {
         badge: `<span class="badge android">Android 域</span>`,
         title: "1. 未修改的 Android APK",
-        what: "直接来自应用商店或侧载的原始 APK——零重新编译、零源码修改。内含 Dalvik 字节码 (DEX)、Android 二进制 XML 资源以及预编译的 ARM64 C/C++ 原生库（Unity、Flutter、Chromium、Cronet、ExoPlayer、加密库等）。",
+        what: "直接来自应用商店或侧载的原始 APK——零重新编译、零源码修改、零 .so 改写。内含 Dalvik 字节码 (DEX)、Android 二进制 XML 资源以及预编译的 ARM64 C/C++ 原生库（Unity、Flutter、Chromium、Cronet、ExoPlayer、加密库等）。",
         inContract: "用户触控事件、Intents、生命周期回调、Android SDK 与 NDK 调用。",
-        outContract: "DEX 交由 ART 执行；原生 .so 通过 Westlake Bionic ELF 加载器映射（绕开 OH ld-musl）。"
+        outContract: "DEX 交由 Bionic ART 17 执行；原生 .so 直接由 AOSP /system/android/bin/linker64 原样加载。"
       },
       art: {
-        badge: `<span class="badge android">Android 运行时</span>`,
-        title: "2. Android 15 ART + Framework JAR",
-        what: "Westlake 将 AOSP 15 真实的 ART 虚拟机（解释器、JIT、GC、JNI，已启用 A15 ARM64 汇编入口）及核心 Java 框架直接编译到 OpenHarmony ARM64/musl。Android View、Jetpack Compose、ActivityThread 与 Skia/HWUI 原样运行。",
-        inContract: "加载 APK 的 DEX 字节码，并在 Java 调用 System.loadLibrary() 时触发 OpenNativeLibrary()。",
-        outContract: "系统服务经 Westlake 框架适配器转发；原生库加载通过 NativeBridge 钩子无缝路由到 libwl_bionic_loader。"
+        badge: `<span class="badge android">原生 Bionic 运行时</span>`,
+        title: "2. AOSP 17 ART + 真实 Bionic libc + 框架",
+        what: "在 ADR-0014 收敛底座下，AOSP 17 r1 ART（仅 3 个轻量补丁、14 段 boot image）、真实 Bionic libc/libm/libdl、Chromium WebView 与核心 Android 框架全部原生运行在 Bionic 上，应用侧无需任何 Bionic-on-musl 结构体翻译。",
+        inContract: "加载 APK 的 DEX 字节码，并经由 Android 自己的 Bionic 动态链接器直接映射 ARM64 原生库。",
+        outContract: "系统服务通过构建期补丁 OHServiceManager（app-bridge）路由到 Bionic 重编的 oh-kit 客户端。"
       },
       bionic: {
-        badge: `<span class="badge bridge">ADR-0011 演进蓝图</span>`,
-        title: "3. 双域 Bionic ABI 与 NDK 适配器",
-        what: "将 Android .so 与 OpenHarmony musl 动态链接器彻底隔离。直接从只读 APK 文件描述符映射 ELF 段，原生处理 DT_ANDROID_RELR / APS2 / 无 fork IFUNC / TLSDESC，提供编译期门禁校验的 Bionic libc/pthreads/stdio/信号/sysconf/共享全局变量，并暴露双面 NDK 适配库。",
-        inContract: "Android 15/17 Bionic 与 NDK ABI（编译期验证结构体布局、_SC_* 常量与 @LIBC..@LIBC_37 符号版本）。",
-        outContract: "直达 Linux ARM64 系统调用 + 向 OH 公共 C NDK 接口的确定性翻译。"
+        badge: `<span class="badge bridge">ADR-0014 反转垫片边界</span>`,
+        title: "3. Bionic oh-kit 客户端与 musl GPU 隔离岛 (libmc)",
+        what: "把兼容垫片彻底反转到有界侧：35 个 OH 系统服务客户端子系统用 Bionic 工具链重编为 oh-kit；而厂商闭源 musl GPU 驱动（如 D600 的 27 个 Mali 库或 OnePlus Mesa）局限在独立链接命名空间内，仅由 349 符号的 libmc 与 egl-glue 桥接。",
+        inContract: "来自 ART、WebView 与第三方 APK 的原生 AOSP Bionic / NDK 调用，以及严格双面 NDK 音频/表面适配。",
+        outContract: "直达 OpenHarmony 系统服务的 OH 内核 IPC/binder 驱动、Unix 套接字与共享 DMA-BUF 文件描述符。"
       },
       bridges: {
-        badge: `<span class="badge bridge">Westlake 宿主桥接层</span>`,
-        title: "4. 启动器、窗口与 SocketBinder 桥接",
-        what: "将 Android 的 OS 级生命周期与 IPC 契约翻译为 OpenHarmony 原语：appspawn-x 响应 OH AppMgr 孵化请求 (ADR-0012)，窗口/Ability 适配器将 Android Activity 接入 OH SceneSessionManager 主会话，SocketBinder 基于 AF_UNIX 承载跨进程 Binder IPC。",
+        badge: `<span class="badge bridge">收敛宿主桥接层</span>`,
+        title: "4. zygote-x、app-bridge 与 Binder-over-OH-IPC",
+        what: "将 Android 生命周期与 IPC 原生融入 OH：补丁版 BMS 将未修改 APK 安装为 APP_ANDROID，AppMgr 交由常驻 zygote-x 特化为 normal_hap + TokenID，app-bridge（53 个域）直连 SceneBoard ISession 与 MMI/IMF，跨应用 Binder 从 SocketBinder 收敛到基于 OH IPC 的 liboh_binder_transport。",
         inContract: "Android ActivityManager、WindowManager、IBinder/Parcel、AudioTrack、MediaCodec、PackageInstaller。",
-        outContract: "按版本隔离的薄 C 宿主适配器，屏蔽 OH 6.1 / 7.0 私有 C++ innerkit 变动。"
+        outContract: "OH 7.0.0.39 AppMgr、BMS、SceneBoard、RenderService、OHAudio 与内核鉴权的 OH IPC。"
       },
       oh: {
         badge: `<span class="badge oh">OpenHarmony 宿主层</span>`,
@@ -319,30 +319,30 @@
       kernel: {
         badge: `<span class="badge kernel">共享硬件底座</span>`,
         title: "6. 共享 Linux ARM64 内核",
-        what: "整台设备唯一运行的物理 ARM64 Linux 内核。Android 原生机器码零陷阱全速执行；GPU DMA-BUF、内核文件描述符、errno 与 futex 锁在两个域之间无缝共享。",
-        inContract: "来自 Android/Bionic 域与 OH/musl 域的原生 ARM64 Linux 系统调用。",
-        outContract: "物理硬件执行、进程/挂载/seccomp 沙箱隔离以及零拷贝 GPU 显存共享。"
+        what: "整台设备唯一运行的物理 ARM64 Linux 内核。Android 原生机器码零陷阱全速执行；GPU DMA-BUF、内核文件描述符、errno 与 futex 锁在 Bionic 进程与 OH 服务之间无缝共享。",
+        inContract: "来自原生 Bionic 进程与 OH 宿主服务的原生 ARM64 Linux 系统调用。",
+        outContract: "物理硬件执行、SELinux/TokenID 沙箱隔离以及零拷贝 GPU 显存共享。"
       }
     },
     tapSteps: [
-      { label: "1. 点击图标", title: "用户在 OpenHarmony 桌面点击 Android 应用图标", desc: "由于 westlake_installd 已向 OH BundleManager (BMS) 注册了轻量托管 Bundle 存根，Android 应用与原生 ArkTS 应用并排显示在桌面。点击直接调用 OH StartAbility()。", hud: { pid: "未孵化", uid: "—", confinement: "待建立", owner: "OH 桌面 → AppMgr", window: "尚未创建" } },
-      { label: "2. 路由孵化", title: "OH AppMgr 通过专用 ART 分支请求单权威 appspawn-x", desc: "OH AppMgr 识别该 Bundle 的 ART 运行时类型（ADR-0008 产品路径，替代测试板上的 CJAppSpawn 快捷方式，保证仓颉应用正常启动），连接 appspawn-x 专用 init 套接字。appspawn-x 通过内核 SO_PEERCRED 严格校验对端为 foundation/AppMgr。", hud: { pid: "spawner (root)", uid: "0 (已校验)", confinement: "对端 = foundation", owner: "appspawn-x (单守护进程)", window: "尚未创建" } },
-      { label: "3. 查注册表", title: "appspawn-x 读取 Root 只读声明式注册表（零 Shell 脚本）", desc: "在 ADR-0012 下，appspawn-x 直接读取 root 属主 0600 的 registry/<pkg>.json，获取已校验的 APK 路径、签名证书、声明的辅助进程和权限列表。不再存在每应用一个 root 守护进程或动态拼装的 run.sh。", hud: { pid: "spawner (root)", uid: "BMS uid=20010042", confinement: "签名与清单已验", owner: "root:root 0600 注册表", window: "尚未创建" } },
-      { label: "4. 孵化与隔离", title: "Fork 子进程 → 挂载命名空间 → AccessToken → 降权 → 原生 Seccomp", desc: "appspawn-x 复用预加载的 ART/框架页（Zygote 写时复制 COW）fork 子进程，建立独立挂载命名空间（只读运行时 + 只读 APK + 私有 0700 数据目录），挂载 OH AccessToken，设置 PR_SET_NO_NEW_PRIVS、降至应用 UID、加载基于 OH 基线的 seccomp 过滤，并移交继承的私有 socketpair。", hud: { pid: "pid=4821", uid: "20010042 (应用)", confinement: "NoNewPrivs=1 · Seccomp=2", owner: "0700 应用沙箱", window: "尚未创建" } },
-      { label: "5. ART + 直接 mmap", title: "启动 ART 并由 libwl_bionic_loader 直接从只读 APK 映射 .so", desc: "完全降权后，子进程在私有目录打开 stderr.log (0600)，启动 Android 15 ART，向 OH AppMgr 发起 AttachApplication，并由 ADR-0011 Bionic 加载器直接从只读 APK 映射未修改的 ARM64 .so 库。", hud: { pid: "pid=4821", uid: "20010042 (应用)", confinement: "双域 ELF 生效", owner: "只读 APK mmap", window: "Activity 创建中" } },
-      { label: "6. 窗口会话", title: "Ability 获取 OH 会话令牌 → Android DecorView 直连 WMS", desc: "OH AbilityManager 下发 ScheduleLaunchAbility 与 OH ISession 令牌。Westlake 将 Android ViewRootImpl 主窗口直接接入该 OH 主会话，使 OH 原生掌控焦点、触控、输入法与任务切换。", hud: { pid: "pid=4821", uid: "20010042 (应用)", confinement: "拥有 OH 主会话", owner: "SceneSessionManager", window: "主窗口会话已连接" } },
-      { label: "7. 首帧上屏！", title: "HWUI / Vulkan 零拷贝直绘至 OH RenderService", desc: "Android Activity 通过 HWUI/Skia（或 Vulkan/GLES3）直接绘制到基于 DMA-BUF 的 OHNativeWindow 缓冲区，将 GPU SyncFence FD 交给 OH RenderService，呈现与原生 OH 应用无异的 60/120 Hz 流畅画面。", hud: { pid: "pid=4821", uid: "20010042 (应用)", confinement: "前台活跃态", owner: "RenderService VSync", window: "60/120 FPS 运行中" } }
+      { label: "1. 点击图标", title: "用户在 OpenHarmony 桌面点击 Android 应用图标", desc: "补丁版 OH BMS（bm install -p → libapk_installer.so）已将未修改 APK 原生登记为 BundleType::APP_ANDROID——零宿主 HAP 克隆、零 .so 重写。点击图标直接调用 OH StartAbility()。", hud: { pid: "未孵化", uid: "—", confinement: "待建立", owner: "OH 桌面 → AppMgr", window: "尚未创建" } },
+      { label: "2. 路由孵化", title: "OH AppMgr 按 BundleType::APP_ANDROID 直连常驻 zygote-x", desc: "OH AppMgr 命中原生 APP_ANDROID 分支（app_mgr_service_inner.cpp），跳过 ArkTS/仓颉孵化器，通过 GetAndroidSpawnClient() 向 OH init 按需托管的常驻 Bionic zygote-x 套接字（AT_SECURE=1）发送 appspawn TLV 请求。", hud: { pid: "zygote-x (常驻)", uid: "0 (appspawn)", confinement: "u:r:appspawn:s0", owner: "AppMgr → zygote-x", window: "尚未创建" } },
+      { label: "3. BMS 元数据", title: "读取只读 /system/android 运行时与 BMS APP_ANDROID 记录", desc: "零每应用 Root 守护进程、零生成 Shell 脚本。zygote-x 已在页缓存预载 AOSP 17 14 段 boot image 与 BCP，BMS 直接提供未修改 base.apk 路径、内核 UID 与 OH AccessTokenEx。", hud: { pid: "zygote-x (COW)", uid: "BMS uid=20010042", confinement: "APK 证书与令牌已验", owner: "/system/android 只读", window: "尚未创建" } },
+      { label: "4. 孵化与特化", title: "写时复制 Fork → SetSelfTokenID → setresuid → normal_hap:s0", desc: "zygote-x 以写时复制方式 fork 出子进程，在任何应用代码执行前通过 oh_os_Zygote.cpp 完成特化：调用 Bionic oh-kit/appsec 设置 AccessToken、DAC 降权至应用 UID、SELinux 切换至 normal_hap:s0 并加载沙箱隔离。", hud: { pid: "pid=4821", uid: "20010042 (应用)", confinement: "normal_hap:s0 · TokenID", owner: "0700 应用沙箱", window: "尚未创建" } },
+      { label: "5. 原生 Bionic 加载", title: "AOSP 17 ART 接入 AppMgr，Bionic linker64 原样加载 .so", desc: "降权进入 normal_hap 后，子进程直接运行真实 AOSP 17 ART，经 Bionic oh-kit 向 OH AppMgr 发起 AttachApplication，并由 /system/android/bin/linker64 原样映射未修改的 ARM64 .so——零 .so 改写、零 Bionic-on-musl 垫片。", hud: { pid: "pid=4821", uid: "20010042 (应用)", confinement: "原生 Bionic linker64", owner: "原样 base.apk", window: "Activity 创建中" } },
+      { label: "6. 窗口会话", title: "Ability 获取 OH 会话令牌 → Android DecorView 直连 SceneBoard", desc: "OH AbilityManager 下发 ScheduleLaunchAbility 与 OH ISession 令牌。app-bridge 将 Android ViewRootImpl 主窗口直接接入该 SceneBoard 主会话，使 OH 原生掌控焦点、触控、输入法与任务切换。", hud: { pid: "pid=4821", uid: "20010042 (应用)", confinement: "拥有 OH 主会话", owner: "SceneBoard WMS", window: "主窗口会话已连接" } },
+      { label: "7. 首帧上屏！", title: "HWUI / Vulkan 零拷贝直绘至 OH RenderService", desc: "Android Activity 通过 HWUI/Skia（或经 libmc GPU 岛运行 Vulkan/GLES3）直接绘制到基于 DMA-BUF 的 OHNativeWindow 缓冲区，将 GPU SyncFence FD 交给 OH RenderService，呈现 60/120 Hz 原生级流畅画面。", hud: { pid: "pid=4821", uid: "20010042 (应用)", confinement: "前台活跃态", owner: "RenderService VSync", window: "60/120 FPS 运行中" } }
     ],
     abiStructs: {
       sigaction: {
         summary: "Android .so 在栈上分配 32 字节的 Bionic struct sigaction（含 8 字节 sigset_t）并调用 sigaction()。但 OH musl 期望 152 字节结构体（含 128 字节 sigset_t）！",
         naiveResult: "💥 栈溢出踩踏！不仅 sa_flags 与 sa_handler 偏移互换，musl 还会向 Android 结构体之后越界写入 120 字节，直接破坏相邻局部变量和 ARM64 返回地址寄存器 (x30 / LR)。",
-        bridgeResult: "✓ 精确且异步信号安全：在 ADR-0011 下，Android DSO 绑定到 libbionic_bridge 的 sigaction()，直接在栈上转换为 Linux ARM64 内核布局并经 ART sigchain 注册——零锁、零栈溢出。"
+        bridgeResult: "✓ 结构性根除 (ADR-0014)：在原生 Bionic 进程（/system/android/bin/linker64）中，Android DSO 直接调用真实 AOSP Bionic sigaction() 直达 ARM64 Linux 内核——零栈溢出、零调用方猜测、零 Bionic-on-musl 翻译层。"
       },
       addrinfo: {
         summary: "Bionic 与 OH musl 的 sizeof(struct addrinfo) 恰好都是 48 字节——极其隐蔽的陷阱！两者在 +32 和 +40 偏移处把 ai_canonname 与 ai_addr 指针彻底互换，且 EAI_* 错误码正负号相反。",
         naiveResult: "💥 指针互换与跨库堆损坏：Android 代码把主机名字符串当成二进制 sockaddr 解析导致失败；更糟的是若 DSO A 分配、DSO B 释放，基于调用方猜测的 freeaddrinfo() 会对 musl 连续块中间地址调用 free()，直接损坏堆！",
-        bridgeResult: "✓ 跨所有 DSO 一致：所有 Android DSO 的 getaddrinfo() 与 freeaddrinfo() 均绑定到 libbionic_bridge。内部仍调用 OH musl 以遵循 OH NetManager DNS 策略，向外统一返回和释放 Bionic 布局。"
+        bridgeResult: "✓ 全进程原生 Bionic：所有 Android DSO 直接调用真实 AOSP Bionic getaddrinfo() 与 freeaddrinfo()，零指针互换与跨库堆损坏；同时通过 Bionic oh-kit/netconn 遵循 OH NetManager DNS 策略。"
       },
       opensles: {
         summary: "OH 的 OpenSL ES 头文件在 64 位 ARM 上把 SLuint32 定义为 8 字节 unsigned long，而 Android 定义为 4 字节 unsigned int。所有 PCM 结构体与出参在 OH 侧都宽了一倍！",
@@ -352,25 +352,25 @@
       stdio: {
         summary: "早期 Android NDK 库直接引用 3 个内联 152 字节 Bionic FILE 结构体数组 __sF[0..2] 作为 stdin/stdout/stderr；且 Android C++ 库链接 std::__ndk1，而 OH 系统 libc++.so 导出 std::__h。",
         naiveResult: "💥 立即崩溃或加载失败：多个垫片重复定义 __sF 会把未翻译的占位结构体直接传给 musl stdio 引发 SIGSEGV；而共享全局链接命名空间会把 APK 的 C++ 导入误绑到不兼容的 OH std::__h。",
-        bridgeResult: "✓ 完整的 stdio 与 C++ ABI 隔离：Android NDK 接口之间只传递整数 FD 而非 FILE*，因此将 AOSP 自带的 OpenBSD stdio 直接运行在 Linux FD 上即可完整覆盖所有 FILE*/__sF 接口；同时双域加载器彻底隔离 std::__ndk1 与 std::__h。"
+        bridgeResult: "✓ 原生 stdio 与干净 C++ 隔离：Android 应用开箱直接使用真实 AOSP Bionic OpenBSD stdio（__sF/funopen/flockfile）与原生 std::__ndk1；OH 的 musl libc++（std::__h）被严格隔离在 libmc 后的 GPU 驱动岛内。"
       }
     },
     loaderPoints: {
       preload: [
-        { b: "danger", t: "信号处理死锁", p: "在 sigaction()/pthread_sigmask() 中调用 dladdr() 会争抢 musl 加载器锁。当同线程重入或 ART STW-GC 暂停持锁线程时，整个进程永久死锁。" },
-        { b: "danger", t: "不可判定的调用方猜测", p: "尾调用优化、跨库函数指针、/proc/self/fd/N 文件描述符加载以及应用自研 ELF 加载器（如支付宝 UC Linker 曾触发 _SC_PAGESIZE=39 错读成 1000 而 SIGTRAP）都会击穿路径猜测。" },
-        { b: "warn", t: "运行时改写 ELF 与 fork()", p: "为绕过 musl 缺失的 DT_ANDROID_RELR / APS2 / IFUNC / 空 INIT_ARRAY，不得不在多线程 ART 的 dlopen() 内部复制文件并调用高代价 fork()。" }
+        { b: "danger", t: "信号处理死锁", p: "在 sigaction()/pthread_sigmask() 中调用 dladdr() 会争抢 musl 加载器锁。当信号在 dlopen() 或 ART STW-GC 期间到达时，整个进程永久死锁。" },
+        { b: "danger", t: "无边界第三方 APK 追赶成本", p: "即使在 musl 宿主内自建双域 Bionic 加载器，仍需长期维护面向 musl 移植的 ART 分支和进程内 ELF/Bionic 重实现，疲于应对数百万 APK 的各种边缘用法。" },
+        { b: "warn", t: "运行时改写 ELF 与 fork()", p: "为绕过 musl 缺失的 DT_ANDROID_RELR / APS2 / IFUNC / 空 INIT_ARRAY，不得不进行文件复制或离线二进制重写。" }
       ],
       dual: [
-        { b: "android", t: "加载期确定性绑定", p: "OH ld-musl 永不接触 Android DSO。每个 Android .so 在重定位阶段即绑定 libbionic_bridge，并通过 ART 原生 NativeBridgeGetTrampoline2 零补丁解析 JNI 符号。" },
-        { b: "bridge", t: "零 fork() 与原位映射", p: "libwl_bionic_loader 直接从不可变 APK FD 映射 PT_LOAD 段，原位处理 DT_ANDROID_RELR、APS2、进程内 IFUNC 与空 INIT_ARRAY，并在 Spike 中与构建期导入重命名做实测对比。" },
-        { b: "oh", t: "构建期门禁 + 上游单测", p: "CI 自动解析全部 NDK .map.txt 并编译双头文件结构体与 _SC_*/_PC_*/_CS_* 常量对齐矩阵，再配合 Android 域内精选的 AOSP bionic-unit-tests 持续回归。" }
+        { b: "android", t: "反转垫片边界", p: "让无边界的 Android 生态——AOSP 17 ART（仅 3 个补丁）、WebView 与数百万未修改 APK .so——全部运行在真实 AOSP Bionic（/system/android/bin/linker64）上，零 .so 重写、零 dladdr()。" },
+        { b: "bridge", t: "有界的 Bionic oh-kit 客户端", p: "将 35 个 OH 系统服务客户端子系统用 Bionic 工具链重编（oh-kit），使 Bionic 进程通过内核 IPC、套接字与 DMA-BUF FD 直接对接 OH 宿主服务。" },
+        { b: "oh", t: "极窄 musl GPU 隔离岛 (libmc)", p: "仅将闭源 musl GPU 驱动（如 D600 Mali 的 27 个库或 OnePlus Mesa）关进独立链接命名空间，由 349 符号的 libmc 桥接。按 OH 大版本刷新一套有界库，远胜追赶百万 APK。" }
       ]
     },
     gpu: {
       hwui: { note: "UI 应用在 Android RenderThread 上将 DisplayList 直接绘制到由 DMA-BUF 支持的 AHardwareBuffer。Westlake 仅翻译元数据并安全移交 SyncFence FD——零 CPU 像素拷贝。" },
-      vulkan: { note: "3D 游戏直接向物理 GPU 驱动提交 Vulkan / GLES3 命令缓冲，仅交换链 acquire/present 与同步栅栏经过薄 NDK 适配层，实现接近原生的帧率表现。" },
-      webview: { note: "Chromium 在独立 GPU 进程渲染网页图块并通过 ASurfaceTransaction 提交硬件缓冲区，Westlake 将其直接映射为挂在应用自身 OH 主窗口会话下的子表面。" },
+      vulkan: { note: "3D 游戏直接向 Mali/Mesa GPU 隔离岛驱动提交 Vulkan / GLES3 命令缓冲，仅交换链 acquire/present 与同步栅栏经过薄 NDK 适配层，实现接近原生的帧率表现。" },
+      webview: { note: "Chromium 在独立 GPU 进程渲染网页图块并通过 ASurfaceTransaction 提交硬件缓冲区，直接映射为挂在应用自身 OH 主窗口会话下的子表面。" },
       states: [
         (f) => ({ cls: "state-render", label: "正在渲染 (Android GPU)", desc: `应用正在绘制第 #${f + 3} 帧` }),
         () => ({ cls: "state-queue", label: "已入队 (SyncFence FD)", desc: "仅传递 DMA-BUF 句柄（0 字节拷贝）" }),
@@ -378,24 +378,24 @@
       ]
     },
     ipc: {
-      rpc: "SocketBinder 通过标准 Linux AF_UNIX 域套接字序列化 Android Parcel。大块数据（SQLite CursorWindow、Bitmap）封装在带 F_SEAL_SHRINK 封印的 memfd 中经内核 SCM_RIGHTS 零拷贝传递——无需 /dev/binder，且内核 SO_PEERCRED 防止身份伪造。",
-      secondary: "Play 服务或 Chromium 等应用声明了多个进程（如 :persistent、:phoenix 或 isolatedProcess=\"true\"）。遵循 ADR-0008 与 ADR-0012，辅助进程由 AppMgr 作为兄弟进程记录与托管（主 UI 退出后 :phoenix 等辅助进程可按 Android 语义存活，仅在强行停止或卸载时一并清理），并严格受限于注册表声明列表、进程数上限与独立隔离 UID。",
-      install: "Play 商店全程保持非特权态！它将 APK 分包流式写入 PackageInstaller 会话、确认前关闭所有写 FD，再将只读 FD 移交 Root 的 westlake_installd。installd 校验 APK v2/v3 签名链，原子写入只读 apks/<pkg>/<ver-sha>/，向 OH BMS 注册托管 Bundle 存根并提交注册表，实现首次点击即刻启动。",
+      rpc: "Westlake 先在 AF_UNIX 上通过 SocketBinder 验证了跨应用 Binder 完整语义（oneway 保序、回调线程、F_SEAL_SHRINK memfd + SCM_RIGHTS、2,000 次压测）。在 ADR-0014 收敛方案中，libbinder 传输层（IPCThreadState/ProcessState）直接替换为基于 Bionic oh-kit 的 OH IPC（liboh_binder_transport.so），无需 /dev/binder 即获得内核签发的 IPCSkeleton::GetCallingUid()。",
+      secondary: "Play 服务或 Chromium 等应用声明了多个进程（如 :persistent、:phoenix 或 isolatedProcess=\"true\"）。遵循 ADR-0008 与 ADR-0014，辅助与隔离进程直接由 OH AppMgr 登记并经常驻 zygote-x 孵化托管（主 UI 退出后 :phoenix 等辅助进程可按 Android 语义存活，仅在强行停止或卸载时统一清理）。",
+      install: "Play 商店 / Aurora 全程保持非特权态！将 APK 分包写入 PackageInstaller 会话并在确认前关闭写 FD 后，交由补丁版 OH BMS（bm install -p → libapk_installer.so）校验真实 APK v2/v3 签名链，逐字节原样复制 base.apk（零 .so 重写、零宿主 HAP 克隆），原生登记为 BundleType::APP_ANDROID 并立刻出现在 OH 桌面。",
       gms: "在统一安全底座（独立 OH UID + 鉴权 SocketBinder + 真实权限分级）之上，Westlake 按硬件类别划分两条 Play 服务路线：轨道 1（原生未认证 OH 硬件如 DAYU200/D600 的默认方案，已由 PR #188 与华为 -hw/GBox 验证）采用共享进程 microG（Apache 2.0，免疫 uncertified_status=3、零 GSF 注册，可配 Aurora/Companion 或用户自行安装的 Play 商店）；轨道 2（GrapheneOS 式沙箱化官方 Play）在刷入 OH 的原认证安卓手机上（已在 OnePlus 6 / Nord N30 / 8T 上实测，通过真实 OEM ro.product.* 身份直接获得 uncertified_status=1，无需手工 GSF 注册）开箱可用，而在原生未认证 OH 板卡上仍会触发 status=3。两条路线均不伪造 Play Integrity DEVICE/STRONG。"
     },
     upgrade: {
-      a17Badge: "Android 侧：升级至 API 37 (Android 17)",
+      a17Badge: "Android 侧：收敛至 AOSP 17 r1 (Soong)",
       a15Badge: "Android 侧：基线 API 35 (Android 15)",
-      a17Title: "由 minSdk 遥测触发，收敛于 Westlake 顶层",
+      a17Title: "ADR-0014 提前落地 AOSP 17 原生 Bionic 底座",
       a15Title: "强大的 Android 向后兼容性",
-      a17Body: "Bionic 仅在 <code>LIBC_36</code>/<code>LIBC_37</code> 增量新增少量符号（如 <code>qsort_r</code>、<code>mseal</code>、<code>sched_*attr</code>）。由于硬性安装门槛是 <code>minSdkVersion</code> 而非 <code>targetSdkVersion</code>，ADR-0013 按语料 <code>minSdk</code> 分布触发升级：跟进上游 ART/Framework、支持 API 37 强制大屏自适应缩放与 Safer Native DCL 只读 <code>.so</code>，存量 API ≤35 应用继续无缝运行。",
-      a15Body: "Android 拥有严格的向后兼容保证：新应用提高 <code>targetSdkVersion</code> 仍可在 API 35 上运行（只要 <code>minSdkVersion ≤ 35</code>），保持 Westlake 对 AOSP 的极小侵入差异可让未来跨代升级平稳可控。",
-      oh7Badge: "OH 侧：已吸收 OH 7.0 宿主变动！",
+      a17Body: "ADR-0014 收敛直接引入 <strong>AOSP 17 r1（Soong 原生构建、Bionic ART 仅 3 个补丁）</strong>，原生自带 <code>LIBC_36</code>/<code>LIBC_37</code> 与 Safer Native DCL 只读 <code>.so</code> 支持；对外上报 <code>SDK_INT == 37</code> 则在完成 API 37 Google 流程与 D600 大屏自适应验证后分阶段开启，存量 API ≤35 应用继续无缝运行。",
+      a15Body: "Android 拥有严格的向后兼容保证：新应用提高 <code>targetSdkVersion</code> 仍可在 <code>minSdkVersion ≤ 35</code> 时稳定运行，且 AOSP 补丁树极小（68 个镜像补丁、ART 仅 3 个）让跨代升级平稳可控。",
+      oh7Badge: "OH 侧：已吸收 OH 7.0.0.39 宿主变动！",
       oh6Badge: "OH 侧：OH 6.1 基线",
       oh7Title: "为什么 OH 固件升级才是更大的 ABI 冲击",
       oh6Title: "隔离 OH 私有 C++ Innerkits",
-      oh7Body: "实测 OH 6.1 → 7.0 固件对比：Westlake 链接的 48 个 OH 宿主库中，<strong>28 个（58%）移除了导出 C++ 符号</strong>（42/48 发生任意符号变化，其中 13 个为纯新增），并伴随前台半超时堆栈转储等行为时序变化。将私有 innerkit 隔离在带版本标签的薄 C 宿主适配器之后，并配以符号+行为线契约探针，即可完全隔绝向上层应用的冲击。",
-      oh6Body: "OH 公共 C NDK 接口相对稳定，但私有 C++ innerkit（AppMgr、AbilityMgr、SceneBoard）每个大版本都会变动。在底边界将其彻底封装是跨版本维护的生命线。"
+      oh7Body: "实测 OH 6.1 → 7.0 固件对比：链接的 48 个 OH 宿主库中有 <strong>28 个（58%）移除了导出 C++ 符号</strong>（42/48 发生任意符号变化，其中 13 个为纯新增），并伴随前台半超时转储变化。在 ADR-0014 下，按版本刷新有限的 <code>oh-kit</code>（35 个子系统）+ GPU 岛 <code>libmc</code> + 38 个镜像 <code>ohos_patches</code>，即可将宿主冲击完全隔绝在 Android 应用之外。",
+      oh6Body: "OH 公共 C NDK 接口相对稳定，但私有 C++ innerkit（AppMgr、AbilityMgr、SceneBoard）每个大版本都会变动。通过 Bionic <code>oh-kit</code> 与镜像补丁树将其封装在底边界，是跨版本维护的生命线。"
     },
     pyramid: {
       "1": {
@@ -430,11 +430,11 @@
       { t: "1", msg: "第 4 步（第 1 层静态门禁）：扩展 scanner.py 与 CI 门禁在全量语料上持续扫描——这一整类故障从此永久封死！" }
     ],
     profiles: {
-      compose: { name: "Jetpack Compose / Material 应用", meta: "Kotlin · DEX · HWUI · OkHttp", verdict: `<span class="badge android">一级 · 原生流畅运行</span>`, notes: "纯 Kotlin/Java + Compose 直接运行在 Westlake 编译的 ART 与 HWUI/Skia RenderThread 上，零拷贝 DMA-BUF 渲染并原生接入 OH 焦点与输入法。升级 Android 17 后由 OH WindowManager 承载强制大屏自适应缩放。" },
-      flutter: { name: "Flutter 跨平台应用", meta: "libflutter.so · Impeller/Skia · NDK", verdict: `<span class="badge android">一级 · 原生流畅运行</span>`, notes: "Flutter ARM64 引擎 (libflutter.so) 经 ADR-0011 Bionic 加载器映射，通过 libbionic_bridge 获得一致的线程/信号/网络语义，再经双面 libnativewindow/EGL/Vulkan 适配器零拷贝绘制至 OH 屏幕。" },
-      unity: { name: "Unity / Unreal 3D 游戏", meta: "IL2CPP · Vulkan/GLES3 · Oboe/OpenSL", verdict: `<span class="badge android">一级 · 接近原生帧率</span>`, notes: "大型 ARM64 游戏库直接从只读 APK 内存映射，图形指令直达物理 GPU 驱动（Mali Vulkan / Mesa GLES 兼容），Oboe/FMOD 音频通过 AAudio (OHAudio) 与 4B↔8B OpenSL ES 适配器平滑输出。" },
-      webview: { name: "Chromium / WebView 重度应用", meta: "多进程 · DF_STATIC_TLS · Viz", verdict: `<span class="badge android">一级 · 完整支持</span>`, notes: "全面考验底层能力：DF_STATIC_TLS 从语料实测的 initial-exec 区域分配，支持 USE_RELRO/WRITE_RELRO、ASurfaceTransaction 合成以及由 AppMgr/appspawn-x 托管的隔离渲染进程。" },
-      meta: { name: "重度原生应用 (Superpack / Folly)", meta: "运行时解包 .so · std::__ndk1 · epoll", verdict: `<span class="badge android">一级 · 由 ADR-0011 支撑</span>`, notes: "运行时动态解包的原生库直接由 libwl_bionic_loader 进程内加载，无需 dlopen 内 fork() 或离线重写；Bionic struct addrinfo 翻译与隔离的 std::__ndk1 彻底消除网络与 C++ 崩溃。" },
+      compose: { name: "Jetpack Compose / Material 应用", meta: "Kotlin · DEX · HWUI · OkHttp", verdict: `<span class="badge android">一级 · 原生流畅运行</span>`, notes: "纯 Kotlin/Java + Compose 直接运行在原生 Bionic AOSP 17 ART 与 HWUI/Skia RenderThread 上，经 oh-kit + libmc GPU 岛零拷贝渲染并原生接入 SceneBoard 焦点与输入法。" },
+      flutter: { name: "Flutter 跨平台应用", meta: "libflutter.so · Impeller/Skia · NDK", verdict: `<span class="badge android">一级 · 原生流畅运行</span>`, notes: "Flutter ARM64 引擎 (libflutter.so) 由 AOSP /system/android/bin/linker64 原样加载，直接调用真实 Bionic 线程/信号/网络库（零 C ABI 垫片），再经 DMA-BUF 绘制至 OH 屏幕。" },
+      unity: { name: "Unity / Unreal 3D 游戏", meta: "IL2CPP · Vulkan/GLES3 · Oboe/OpenSL", verdict: `<span class="badge android">一级 · 接近原生帧率</span>`, notes: "大型 ARM64 游戏库直接由 Bionic linker64 原样加载，图形指令直达 Mali/Mesa GPU 隔离岛驱动，Oboe/FMOD 音频通过 AAudio (oh-kit) 与 4B↔8B OpenSL ES 适配器平滑输出。" },
+      webview: { name: "Chromium / WebView 重度应用", meta: "多进程 · 原生 Bionic · Viz", verdict: `<span class="badge android">一级 · 完整支持</span>`, notes: "全进程原生运行在 AOSP Bionic 上彻底消灭 Chromium 的 TLS 与 musl 垫片难题：DF_STATIC_TLS、RELRO 与 std::__ndk1 开箱即用，由 AppMgr + zygote-x 托管隔离渲染进程。" },
+      meta: { name: "重度原生应用 (Superpack / Folly)", meta: "运行时解包 .so · std::__ndk1 · epoll", verdict: `<span class="badge android">一级 · 原生 Bionic (ADR-0014)</span>`, notes: "运行时动态解包的原生库直接由真实 AOSP Bionic linker64 加载，零 ELF 改写、零 dlopen 内 fork()，原生 struct addrinfo 与 std::__ndk1 彻底消除网络与 C++ 崩溃（OH 的 std::__h 隔离在 GPU 岛内）。" },
       voip: { name: "音视频 / 地图 / 传感器与 GMS 应用", meta: "Camera2 · 定位 · 通知 · microG/Play", verdict: `<span class="badge warn">二级 · 依赖 ADR-0009 与 Play 路线</span>`, notes: "核心音视频 (AAudio/MediaCodec/Camera2/TLS) 运行在 OH 硬件适配器上；完整体验取决于 ADR-0009 宿主服务桥接（定位/通知/后台唤醒）以及轨道 1（共享 microG + 可选 Play 商店，PR #188）覆盖度。" },
       arm32: { name: "老旧纯 32 位游戏", meta: "仅 armeabi-v7a · 无 arm64-v8a .so", verdict: `<span class="badge danger">平台边界 · 不支持</span>`, notes: "现代 ARM64 OH 7.0 硬件（视 SoC/内核 AArch32 硬件支持）与 Android 15–17 全面转向 64 位。仅含 armeabi-v7a 的 APK 会被 ADR-0010 扩展后的 scanner.py 在静态阶段直接识别并统计占比。" },
       drm: { name: "Widevine L1 / Play Integrity 强认证应用", meta: "硬件 TEE 密钥盒 · 内核反作弊", verdict: `<span class="badge danger">平台边界 · 硬件认证门槛</span>`, notes: "硬性要求 Google 签发硬件证明 (MEETS_DEVICE/STRONG_INTEGRITY)、Widevine L1 TEE 密钥或私有 Android 内核反作弊驱动的应用，在未获 Google MADA 认证的 OpenHarmony 设备上属于明确排除边界（无论是 microG 还是 GrapheneOS 沙箱化 Play 均无法诚实通过）。" }

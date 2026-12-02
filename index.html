@@ -65,7 +65,7 @@
       </div>
 
       <div class="status-note" data-i18n-html="hero.scope">
-        <strong>Architecture scope note:</strong> This guide explains both Westlake's implemented runtime foundations (AOSP 15 ART on OH, managed OH AppMgr launch, HWUI/EGL/OHAudio/SocketBinder bridges) and its target architectural blueprints (<strong>ADR-0011</strong> dual-domain Bionic loader, <strong>ADR-0012</strong> single-authority launcher &amp; ownership model, <strong>ADR-0010</strong> unified function + contract verification, and <strong>ADR-0013</strong> Android 16/17 upgrade strategy). Proposed blueprint components are labeled clearly throughout.
+        <strong>Architecture scope note:</strong> This guide explains Westlake's implemented runtime foundations and its converged <strong>ADR-0014</strong> product architecture: a <strong>Bionic-native app process</strong> (AOSP 17 ART + <code>/system/android/bin/linker64</code> + Bionic-rebuilt <code>oh-kit</code> clients + bounded <code>libmc</code> musl GPU island), native OH <code>BMS APP_ANDROID</code> + <code>AppMgr → zygote-x</code> launch (<strong>ADR-0008 / 0012 / 0014</strong>), <strong>ADR-0010</strong> function + contract verification, and <strong>ADR-0013</strong> Android 16/17 strategy. Staged convergence milestones (<code>S0</code>–<code>S3</code>) are noted clearly throughout.
       </div>
     </div>
   </section>
@@ -134,7 +134,7 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title" data-i18n="ch2.cardTitle">Interactive Stack Explorer · Click a Layer to Inspect</div>
-            <span class="badge bridge" data-i18n="ch2.cardBadge">1 OH Process · 2 Cleanly Separated ELF Domains</span>
+            <span class="badge bridge" data-i18n="ch2.cardBadge">1 Bionic-Native OH Process · oh-kit + GPU Island</span>
           </div>
           <div class="card-body">
             <div class="grid-split">
@@ -149,10 +149,10 @@
     <!-- CHAPTER 3 -->
     <section class="chapter" id="lifecycle">
       <div class="container">
-        <div class="chapter-num" data-i18n="ch3.num">Chapter 03 · Process Lifecycle &amp; Isolation (ADR-0008 + ADR-0012)</div>
+        <div class="chapter-num" data-i18n="ch3.num">Chapter 03 · Process Lifecycle &amp; Isolation (ADR-0008 / 0012 / 0014)</div>
         <h2 data-i18n="ch3.title">Life of a Tap: From Home Icon to First Android Frame</h2>
         <p class="chapter-intro" data-i18n="ch3.intro">
-          When you tap an Android app icon on an OpenHarmony home screen, OpenHarmony's AppMgr treats the APK as a real registered OH bundle—assigning it its own kernel UID, OH AccessToken, and window session—while routing process creation to Westlake's single-authority spawner appspawn-x. Step through all 7 phases below.
+          When you tap an Android app icon on an OpenHarmony home screen, OH's BundleManager recognizes the unmodified APK natively as BundleType::APP_ANDROID—assigning a real kernel UID, OH AccessToken, and SceneBoard window session—while OH AppMgr routes spawning directly to a resident Bionic zygote-x daemon. Step through all 7 phases below.
         </p>
 
         <div class="card">
@@ -180,7 +180,7 @@
 
         <div class="card" style="margin-top: 1.35rem;">
           <div class="card-header">
-            <div class="card-title" data-i18n="ch3.ownTitle">Privilege-Separated Ownership Model (ADR-0012 Target Blueprint)</div>
+            <div class="card-title" data-i18n="ch3.ownTitle">Privilege-Separated Ownership Model (ADR-0012 / ADR-0014 Target)</div>
             <span class="badge android" data-i18n="ch3.ownBadge">Root Never Executes App-Writable Files</span>
           </div>
           <div class="card-body" style="padding: 0; overflow-x: auto;">
@@ -195,28 +195,28 @@
               </thead>
               <tbody>
                 <tr>
-                  <td data-i18n-html="ch3.r1Asset"><strong>Shared Westlake Runtime (APEX-like)</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">appspawn-x, ART, libwl_bionic_loader, JARs</span></td>
+                  <td data-i18n-html="ch3.r1Asset"><strong>Immutable Bionic Runtime (<code>/system/android/**</code>)</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">zygote-x, AOSP 17 ART, linker64, oh-kit, libmc, BCP JARs</span></td>
                   <td><code>root:root</code><br><code>0755 / 0555</code></td>
-                  <td data-i18n-html="ch3.r1Writer">Signed root updater (1 active + rollback)</td>
-                  <td data-i18n-html="ch3.r1Why">Single immutable copy shared across all apps in page cache; decouples framework updates from firmware OTAs while keeping root off app-writable paths.</td>
+                  <td data-i18n-html="ch3.r1Writer">Signed system deploy / updater (read-only)</td>
+                  <td data-i18n-html="ch3.r1Why">Single read-only image shared via COW from resident <code>zygote-x</code>; zero per-boot <code>/data</code> staging and zero app-writable runtime paths.</td>
                 </tr>
                 <tr>
-                  <td data-i18n-html="ch3.r2Asset"><strong>Declarative App Registry</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">registry/&lt;pkg&gt;.json, package-uids</span></td>
-                  <td><code>root:root</code><br><code>0700 / 0600</code></td>
-                  <td data-i18n-html="ch3.r2Writer"><code>westlake_installd</code> only</td>
-                  <td data-i18n-html="ch3.r2Why">Zero generated shell scripts. Stores verified APK certs, declared processes, and UIDs; apps query packages via a <code>&lt;queries&gt;</code>-aware RPC.</td>
+                  <td data-i18n-html="ch3.r2Asset"><strong>OH BMS <code>APP_ANDROID</code> Package Metadata</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">BMS database + <code>libapk_installer.so</code></span></td>
+                  <td><code>foundation / root</code><br><code>BMS-owned</code></td>
+                  <td data-i18n-html="ch3.r2Writer">Patched OH BMS (<code>bm install -p</code>) only</td>
+                  <td data-i18n-html="ch3.r2Why">Zero host-HAP clones and zero generated shell scripts. BMS records real APK signing certs, permissions, and per-package kernel UIDs natively.</td>
                 </tr>
                 <tr>
-                  <td data-i18n-html="ch3.r3Asset"><strong>Installed APKs, Splits &amp; Extracted .so</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">apks/&lt;pkg&gt;/&lt;ver-sha&gt;/base.apk, lib/arm64/</span></td>
-                  <td><code>root:root</code><br><code>0755 / 0644</code></td>
-                  <td data-i18n-html="ch3.r3Writer"><code>westlake_installd</code> (atomic swap)</td>
-                  <td data-i18n-html="ch3.r3Why">Immutable &amp; read-only: supports direct APK <code>mmap()</code> and satisfies Android 17 Safer Native DCL read-only <code>.so</code> rules.</td>
+                  <td data-i18n-html="ch3.r3Asset"><strong>Installed Unmodified APKs &amp; Native <code>.so</code></strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">base.apk (unmodified), split APKs, lib/arm64/</span></td>
+                  <td><code>root / system</code><br><code>0755 / 0644</code></td>
+                  <td data-i18n-html="ch3.r3Writer">BMS <code>libapk_installer</code> (atomic install)</td>
+                  <td data-i18n-html="ch3.r3Why">Original APK copied byte-for-byte with zero <code>.so</code> rewriting; loaded directly by AOSP Bionic <code>linker64</code> and satisfies Android 17 Safer Native DCL.</td>
                 </tr>
                 <tr>
-                  <td data-i18n-html="ch3.r4Asset"><strong>App Private Sandbox Data</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">files/, databases/, shared_prefs/, stderr.log</span></td>
+                  <td data-i18n-html="ch3.r4Asset"><strong>App Private Sandbox Data</strong><br><span class="mono" style="font-size:0.78rem; color:var(--muted);">files/, databases/, shared_prefs/, code_cache/</span></td>
                   <td><code>app_uid:app_uid</code><br><code>0700 / 0600</code></td>
                   <td data-i18n-html="ch3.r4Writer">That app UID only</td>
-                  <td data-i18n-html="ch3.r4Why">Isolated via per-app mount namespace, DAC, OH AccessToken, and OH-baseline native seccomp; never executed by root.</td>
+                  <td data-i18n-html="ch3.r4Why">Confined via <code>SetSelfTokenID</code>, <code>setresuid</code>, SELinux <code>normal_hap:s0</code> (<code>HapDomainSetcontext</code>), and OH sandbox; never executed by root.</td>
                 </tr>
               </tbody>
             </table>
@@ -228,10 +228,10 @@
     <!-- CHAPTER 4 -->
     <section class="chapter" id="abi">
       <div class="container">
-        <div class="chapter-num" data-i18n="ch4.num">Chapter 04 · The Core Systems Challenge (ADR-0011)</div>
-        <h2 data-i18n="ch4.title">Bionic vs. musl: Why Native Code Crashes—and How Dual-Domain Loading Eliminates Caller Guessing</h2>
+        <div class="chapter-num" data-i18n="ch4.num">Chapter 04 · The Core Systems Challenge (ADR-0011 + ADR-0014)</div>
+        <h2 data-i18n="ch4.title">Bionic vs. musl: Why Native Code Crashes—and Why Inverting to a Bionic-Native Process Wins</h2>
         <p class="chapter-intro" data-i18n-html="ch4.intro">
-          Java/DEX code runs inside ART, which Westlake compiles for OH musl. The hardest problem in the entire system is <strong>precompiled ARM64 C/C++ native libraries (<code>.so</code> files)</strong> bundled inside Android APKs. They were compiled against Android's <strong>Bionic</strong> C library headers, while OpenHarmony's OS surface provides <strong>musl</strong>. Same function names—completely different byte layouts in RAM.
+          The hardest problem in running unmodified Android APKs on OpenHarmony is <strong>precompiled ARM64 C/C++ shared libraries (<code>.so</code> files)</strong> compiled against Android's <strong>Bionic</strong> headers, whereas OpenHarmony's OS userland ships <strong>musl</strong>. Same function names—incompatible RAM layouts. Rather than forcing millions of third-party Android libraries through a musl shim, the converged <strong>ADR-0014</strong> architecture <strong>inverts the boundary</strong>: the entire app process runs on real AOSP Bionic (<code>/system/android/bin/linker64</code>), while OH clients are rebuilt for Bionic (<code>oh-kit</code>) and only the GPU driver sits in a bounded musl island (<code>libmc</code>).
         </p>
 
         <!-- LAB 4A -->
@@ -250,7 +250,7 @@
               <p id="abiStructSummary" style="margin:0; font-size:0.93rem; color:var(--ink-2); max-width:680px;"></p>
               <div style="display:flex; gap:0.45rem;">
                 <button class="btn btn-danger" id="abiSimNaive" data-i18n="ch4.simNaive" type="button">💥 Simulate Naive Call</button>
-                <button class="btn btn-android" id="abiSimBridge" data-i18n="ch4.simBridge" type="button">✓ With Bionic Bridge</button>
+                <button class="btn btn-android" id="abiSimBridge" data-i18n="ch4.simBridge" type="button">✓ OH Bionic-Native (ADR-0014)</button>
               </div>
             </div>
             <div id="abiMemoryCanvas"></div>
@@ -261,10 +261,10 @@
         <!-- LAB 4B -->
         <div class="card" style="margin-top: 1.35rem;">
           <div class="card-header">
-            <div class="card-title" data-i18n-html="ch4.labBTitle">Lab 4B · Why <code>LD_PRELOAD</code> Guessing Breaks vs. ADR-0011 Dual-Domain Loader</div>
+            <div class="card-title" data-i18n-html="ch4.labBTitle">Lab 4B · Why Musl-Host Shims Break vs. ADR-0014 Bionic-Native Process + <code>oh-kit</code> + <code>libmc</code></div>
             <div class="seg-group" id="loaderModeTabs">
-              <button class="seg-btn" data-lmode="preload" data-i18n="ch4.labBPreload" type="button">Naive: Shared ld-musl + LD_PRELOAD</button>
-              <button class="seg-btn active android" data-lmode="dual" data-i18n="ch4.labBDual" type="button">ADR-0011: Dual-Domain Bionic Loader</button>
+              <button class="seg-btn" data-lmode="preload" data-i18n="ch4.labBPreload" type="button">Legacy: Musl Host + LD_PRELOAD Shim</button>
+              <button class="seg-btn active android" data-lmode="dual" data-i18n="ch4.labBDual" type="button">ADR-0014: Bionic-Native + oh-kit + libmc</button>
             </div>
           </div>
           <div class="card-body">
@@ -273,43 +273,43 @@
           </div>
         </div>
 
-        <!-- The 6 Shared-Process Invariants -->
+        <!-- The 6 Bionic-Native Invariants -->
         <div class="card" style="margin-top: 1.35rem;">
           <div class="card-header">
-            <div class="card-title" data-i18n="ch4.invTitle">How Two C ABIs Coexist Peacefully in One Process: The 6 Invariants</div>
-            <span class="badge bridge" data-i18n="ch4.invBadge">Build-Verified via ABI Parity Matrix</span>
+            <div class="card-title" data-i18n="ch4.invTitle">How the Converged Bionic-Native Process Works: 6 Architecture Pillars</div>
+            <span class="badge bridge" data-i18n="ch4.invBadge">Invert the Shim: Native Android · Bounded OH Boundary</span>
           </div>
           <div class="card-body">
             <div class="grid-3">
               <div class="mini-card">
-                <span class="badge bridge" data-i18n="ch4.inv1Badge">1. Threads &amp; TLS</span>
-                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv1H">Unified <code>tpidr_el0</code> + Dual TLS</h4>
-                <p data-i18n-html="ch4.inv1P"><code>pthread_create</code> delegates to OH musl so every thread has one kernel TID. Dynamic TLS (<code>TLSDESC</code>) uses a per-thread DTV via one musl <code>pthread_key_t</code> with an isolated 128-key pool; static TLS (<code>DF_STATIC_TLS</code>) carves from a corpus-measured <code>initial-exec</code> arena.</p>
+                <span class="badge android" data-i18n="ch4.inv1Badge">1. Real AOSP Linker</span>
+                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv1H"><code>/system/android/bin/linker64</code></h4>
+                <p data-i18n-html="ch4.inv1P">AOSP 17 <code>libart</code> (only 3 tiny patches), WebView, and every APK <code>.so</code> load natively via Bionic's own dynamic linker—zero APK <code>.so</code> rewriting, native <code>RELR</code>/<code>APS2</code>/<code>IFUNC</code>/<code>TLSDESC</code>, and exact <code>tpidr_el0</code>.</p>
               </div>
               <div class="mini-card">
-                <span class="badge android" data-i18n="ch4.inv2Badge">2. Synchronization</span>
-                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv2H">Ported Pure-<code>futex</code> AOSP Bionic</h4>
-                <p data-i18n-html="ch4.inv2P">Rather than wrapping musl mutexes in leaky side tables, Westlake ports AOSP 15 Bionic's own <code>futex(2)</code> pthread code (~2,438 LOC, adapting <code>__get_thread()</code> to a bridge TLS record) directly into <code>libbionic_bridge</code>—zero leaks and exact Bionic layout parity.</p>
+                <span class="badge android" data-i18n="ch4.inv2Badge">2. Native libc &amp; Threads</span>
+                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv2H">Zero Bionic-on-musl App Shim</h4>
+                <p data-i18n-html="ch4.inv2P">Apps call real AOSP Bionic <code>pthreads</code>, <code>sigaction</code>, <code>addrinfo</code>, OpenBSD <code>stdio</code> (<code>__sF</code>), and <code>std::__ndk1</code> directly against Linux ARM64 syscalls—eliminating caller guessing and struct layout mismatches by construction.</p>
               </div>
               <div class="mini-card">
-                <span class="badge oh" data-i18n="ch4.inv3Badge">3. Signals &amp; setjmp</span>
-                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv3H">Async-Signal-Safe Bridge</h4>
-                <p data-i18n-html="ch4.inv3P">Linux ARM64 kernel signal structs are identical. <code>libbionic_bridge</code> converts 8 B ↔ 128 B signal masks with pure stack math (zero <code>dladdr</code>, zero locks) and routes through ART's thread-safe <code>sigchain</code>.</p>
+                <span class="badge bridge" data-i18n="ch4.inv3Badge">3. Bionic oh-kit</span>
+                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv3H">OH Clients Rebuilt for Bionic</h4>
+                <p data-i18n-html="ch4.inv3P">35 OpenHarmony client subsystems (<code>samgr</code>, <code>ipc</code>, <code>wms</code>, <code>rs</code>, <code>mmi</code>, <code>imf</code>, <code>audio</code>, <code>bms</code>, <code>ability</code>) are rebuilt with the Bionic toolchain (<code>oh-kit</code>) so they speak OH's kernel IPC, sockets, and DMA-BUF FDs directly.</p>
               </div>
               <div class="mini-card">
-                <span class="badge kernel" data-i18n="ch4.inv4Badge">4. Heap, FDs &amp; stdio</span>
-                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv4H">One Heap, One <code>errno</code>, OpenBSD <code>stdio</code> &amp; Globals</h4>
-                <p data-i18n-html="ch4.inv4P"><code>malloc/free</code> share OH's allocator; kernel FDs and ARM64 <code>errno</code> match (<code>__errno()</code> returns musl's <code>__errno_location()</code>). AOSP OpenBSD <code>stdio</code> runs over Linux FDs, and shared globals like <code>environ</code> stay single-instance across domains.</p>
+                <span class="badge oh" data-i18n="ch4.inv4Badge">4. Musl GPU Island</span>
+                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv4H">Bounded <code>libmc</code> (349 Symbols)</h4>
+                <p data-i18n-html="ch4.inv4P">Proprietary musl GPU blobs (e.g., D600 Mali's 27 vendor libs + OH <code>libc++</code>, or OnePlus Mesa) stay confined to an isolated linker namespace bridged by a small 349-symbol musl→Bionic shim (<code>libmc</code>) and <code>egl-glue</code>.</p>
               </div>
               <div class="mini-card">
-                <span class="badge bridge" data-i18n="ch4.inv5Badge">5. DNS &amp; Properties</span>
-                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv5H">OH NetManager Policy, Bionic Layout</h4>
-                <p data-i18n-html="ch4.inv5P"><code>libbionic_bridge</code> translates hints into OH musl's <code>getaddrinfo()</code> so OH DNS policy applies, then always returns and frees Bionic-layout <code>addrinfo</code> across every Android DSO.</p>
+                <span class="badge bridge" data-i18n="ch4.inv5Badge">5. Honest Trade-Off</span>
+                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv5H">Bounded OH Upgrade Tax</h4>
+                <p data-i18n-html="ch4.inv5P"><code>oh-kit</code> vendors ~12.3k C/C++ files + 98 patches from OH 7.0. Refreshing one finite OH release and one GPU island per SoC beats chasing millions of uncontrolled Android APKs forever—benchmarked in <code>ADR-0014</code> Stage <code>S1</code>.</p>
               </div>
               <div class="mini-card">
                 <span class="badge android" data-i18n="ch4.inv6Badge">6. Two-Faced NDK</span>
-                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv6H">Strict Android Top / OH Bottom</h4>
-                <p data-i18n-html="ch4.inv6P">Every NDK bridge (<code>libnativewindow</code>, <code>libEGL</code>, <code>libGLESv1_CM/v3</code>, <code>libvulkan</code>, <code>libaaudio</code>, <code>libOpenSLES</code>, <code>libicu</code>—generated from NDK <code>.map.txt</code> &amp; Khronos XML) translates cleanly to OH public C APIs underneath.</p>
+                <h4 style="margin-top:0.45rem;" data-i18n-html="ch4.inv6H">Clean Audio, Window &amp; Surface APIs</h4>
+                <p data-i18n-html="ch4.inv6P">Android NDK hardware APIs (<code>ANativeWindow</code>, <code>EGL/GLES/Vulkan</code>, <code>AAudio</code>, <code>OpenSL ES</code> 4B↔8B) remain strict two-faced adapters bridging Android types cleanly onto <code>oh-kit</code> and the GPU island.</p>
               </div>
             </div>
           </div>
@@ -351,10 +351,10 @@
     <!-- CHAPTER 6 -->
     <section class="chapter" id="ipc">
       <div class="container">
-        <div class="chapter-num" data-i18n="ch6.num">Chapter 06 · Cross-Process IPC, Multi-Process &amp; Play Services (ADR-0001 / 0002 / 0006)</div>
-        <h2 data-i18n="ch6.title">Binder Without /dev/binder: SocketBinder &amp; Shared Play Services</h2>
+        <div class="chapter-num" data-i18n="ch6.num">Chapter 06 · Cross-Process IPC, Multi-Process &amp; Play Services (ADR-0001 / 0002 / 0006 / 0014)</div>
+        <h2 data-i18n="ch6.title">Binder Without /dev/binder: OH IPC Transport, SocketBinder &amp; Play Services</h2>
         <p class="chapter-intro" data-i18n-html="ch6.intro">
-          Android apps expect Binder IPC for multi-process services, <code>ContentProvider</code>s, <code>PendingIntent</code>s, and Google Play Services—even though OpenHarmony's kernel doesn't expose Android's <code>/dev/binder</code> driver to apps. Westlake implements Android's <code>IBinder</code> protocol over standard Linux <code>AF_UNIX</code> sockets (<strong>SocketBinder</strong>), passing file descriptors and shared memory with kernel-enforced peer credentials, and supports both <strong>shared-process microG</strong> and <strong>GrapheneOS-style Sandboxed Play</strong> over the same OS security floor.
+          Android apps rely heavily on Binder IPC for multi-process services, <code>ContentProvider</code>s, <code>PendingIntent</code>s, and Google Play Services—even though OpenHarmony does not expose Android's <code>/dev/binder</code> driver to apps. Westlake validated cross-app Binder semantics over <code>AF_UNIX</code> (<strong>SocketBinder</strong>, 2,000-call stress + <code>SCM_RIGHTS</code>), and the converged <strong>ADR-0014</strong> architecture swaps <code>libbinder</code>'s transport directly onto <strong>OH IPC</strong> (<code>liboh_binder_transport.so</code>) with kernel-authenticated caller UIDs—powering both <strong>shared-process microG</strong> and <strong>GrapheneOS-style Sandboxed Play</strong> over the same OS security floor.
         </p>
 
         <div class="card">
@@ -495,7 +495,7 @@
           <ul style="margin: 0.4rem 0 0; padding-left: 1.15rem; line-height: 1.75;">
             <li data-i18n="footer.m1">ADR-0001 / 0002 / 0006: Play Services, Multi-Process, Sessions</li>
             <li data-i18n="footer.m2">ADR-0003 / 0008 / 0009: Identity, OH Process Model, OH Services</li>
-            <li data-i18n="footer.m3">ADR-0010 / 0011 / 0012 / 0013: Function + Contract Verification, Dual-Domain ABI, Single Launcher, A16/17 Strategy</li>
+            <li data-i18n="footer.m3">ADR-0010 / 0011 / 0012 / 0013 / 0014: Verification, Bionic-Native + oh-kit/libmc, zygote-x, A17 Convergence</li>
           </ul>
         </div>
       </div>

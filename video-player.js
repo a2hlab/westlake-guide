@@ -234,11 +234,11 @@
         ]
       },
       {
-        id: "westlake", x: 854, title: "C. Westlake (Native)", tag: "1 Kernel · 1 OH Compositor", accent: C.android, soft: C.androidSoft,
+        id: "westlake", x: 854, title: "C. Westlake (ADR-0014)", tag: "1 Kernel · Native Bionic", accent: C.android, soft: C.androidSoft,
         boxes: [
-          { t: "Unmodified APK + ART 15", s: "Native ARM64 · Direct mmap", c: C.androidSoft, st: C.android },
-          { t: "Westlake ABI & Surface Bridge", s: "Dual-Domain Bionic · SocketBinder", c: C.bridgeSoft, st: C.bridge },
-          { t: "Real OH Services (AppMgr/WMS)", s: "First-class OH process & window!", c: C.ohSoft, st: C.oh }
+          { t: "Unmodified APK + AOSP 17 ART", s: "Real Bionic linker64 · Zero rewrite", c: C.androidSoft, st: C.android },
+          { t: "oh-kit (Bionic) + libmc GPU Island", s: "35 OH Kits · 349-sym GPU Shim", c: C.bridgeSoft, st: C.bridge },
+          { t: "Real OH Services (BMS/AppMgr/WMS)", s: "APP_ANDROID · resident zygote-x!", c: C.ohSoft, st: C.oh }
         ]
       }
     ];
@@ -336,15 +336,15 @@
 
   function drawSceneStack(ch, cue) {
     drawGrid(ch.color);
-    drawHeader(ch, "Click any layer to inspect its top & bottom contract · One OH Process, Two Clean ELF Domains");
+    drawHeader(ch, "Click any layer to inspect · One Bionic-Native OH Process + oh-kit + Narrow libmc GPU Island");
 
     const layers = [
-      { name: "1. Unmodified Android APK", sub: "DEX bytecode · Resources · ARM64 .so", c: C.androidSoft, st: C.android, detail: "Zero recompilation. Native .so libraries map straight from immutable APK FDs under ADR-0011 & ADR-0012." },
-      { name: "2. Android 15 ART + Framework JARs", sub: "libart.so · libcore · framework.jar · HWUI / Skia", c: C.androidSoft, st: C.android, detail: "Real AOSP 15 ART interpreter, JIT, GC, and HWUI compiled for OH ARM64. Calls OpenNativeLibrary() into the Bionic loader." },
-      { name: "3. Dual-Domain Bionic ABI & NDK Adapters (ADR-0011)", sub: "libwl_bionic_loader · libbionic_bridge · Two-Faced NDK", c: C.bridgeSoft, st: C.bridge, detail: "Isolates Android .so libs from OH ld-musl. Build-verified Bionic libc, ported futex pthreads, OpenBSD stdio, and NDK adapters." },
-      { name: "4. Launcher, Window, & SocketBinder Bridges (ADR-0012)", sub: "appspawn-x · AppSchedulerAdapter · SocketBinder", c: C.bridgeSoft, st: C.bridge, detail: "Connects Android Activity lifecycles to OH SceneSessionManager, handles Binder over AF_UNIX + SCM_RIGHTS, and enforces confinement." },
-      { name: "5. OpenHarmony Host Services", sub: "AppMgr · BMS · SceneSessionManager · RenderService · OHAudio", c: C.ohSoft, st: C.oh, detail: "The exact same OH system services ArkTS HAPs use—unified UIDs, AccessTokens, focus, IME, GPU compositing, and audio routing." },
-      { name: "6. Shared Linux ARM64 Kernel", sub: "AArch64 CPU · mmap · futex · epoll · DMA-BUF · seccomp", c: C.kernel, st: "#64748b", detail: "Direct native ARM64 execution and syscall servicing with zero hypervisor and zero guest kernel duplication." }
+      { name: "1. Unmodified Android APK", sub: "DEX bytecode · Resources · ARM64 .so (zero rewrite)", c: C.androidSoft, st: C.android, detail: "Zero recompilation, zero .so rewriting. Loaded as-is by AOSP's own /system/android/bin/linker64 from BMS APP_ANDROID base.apk." },
+      { name: "2. AOSP 17 ART + Real Bionic libc + Framework", sub: "libart.so (3 patches) · linker64 · 14-seg boot image · HWUI/WebView", c: C.androidSoft, st: C.android, detail: "Real AOSP 17 ART, real Bionic libc/pthreads/stdio/signals, std::__ndk1, HWUI, and WebView run natively on Bionic with zero app-side musl shim." },
+      { name: "3. Bionic oh-kit & Musl GPU Island (ADR-0014)", sub: "oh-kit (35 OH subsystems) · libmc (349 musl→Bionic syms) · egl-glue", c: C.bridgeSoft, st: C.bridge, detail: "Inverts the boundary: 35 OH clients are rebuilt for Bionic (oh-kit), while proprietary musl GPU blobs (27 Mali libs or Mesa) stay isolated behind libmc." },
+      { name: "4. zygote-x, app-bridge & OH IPC Binder", sub: "BMS APP_ANDROID · resident zygote-x · app-bridge · liboh_binder_transport", c: C.bridgeSoft, st: C.bridge, detail: "AppMgr spawns APP_ANDROID via resident zygote-x (normal_hap + TokenID); app-bridge drives SceneBoard ISession; Binder converges onto OH IPC." },
+      { name: "5. OpenHarmony Host Services", sub: "AppMgr · BMS · SceneBoard · RenderService · OHAudio · NetManager", c: C.ohSoft, st: C.oh, detail: "The exact same OH 7.0 system services ArkTS HAPs use—unified kernel UIDs, AccessTokens, focus, MMI/IMF input, GPU compositing, and audio." },
+      { name: "6. Shared Linux ARM64 Kernel", sub: "AArch64 CPU · mmap · futex · epoll · DMA-BUF · OH IPC · SELinux", c: C.kernel, st: "#64748b", detail: "Direct native ARM64 execution and syscall servicing with zero hypervisor and zero guest kernel duplication." }
     ];
 
     const phaseMap = { bottom_up: 5, l6_l5: 4, l4: 3, l3: 2, l2_l1: 0, wrap: 2 };
@@ -397,7 +397,7 @@
 
   function drawSceneLifecycle(ch, cue) {
     drawGrid(ch.color);
-    drawHeader(ch, "ADR-0008 + ADR-0012: Single-Authority Root Launcher & Privilege-Separated Ownership");
+    drawHeader(ch, "ADR-0008 / 0012 / 0014: Native BMS APP_ANDROID → Resident Bionic zygote-x → normal_hap");
 
     const phase = cue ? cue.phase : "tap_start";
     const stepMap = { tap_start: 0, spawner: 1, registry: 2, confine: 3, ownership: 4, window: 5 };
@@ -405,17 +405,17 @@
 
     const nodes = [
       { id: "home", x: 54, y: 196, w: 185, h: 92, t: "OH Home", s: "StartAbility(pkg)", c: C.ohSoft, st: C.oh, on: step >= 0 },
-      { id: "appmgr", x: 300, y: 196, w: 225, h: 92, t: "OH AppMgr / BMS", s: "foundation · Assigns UID", c: C.ohSoft, st: C.oh, on: step >= 0 },
-      { id: "spawner", x: 590, y: 186, w: 295, h: 112, t: "appspawn-x (Single Root)", s: "AppMgr ART Socket · SO_PEERCRED", c: C.bridgeSoft, st: C.bridge, on: step >= 1 },
-      { id: "reg", x: 940, y: 186, w: 286, h: 112, t: "Root Registry & APKs", s: "0600 JSON · 0644 RO APKs", c: C.surface2, st: "#94a3b8", on: step >= 2 },
-      { id: "child", x: 360, y: 392, w: 320, h: 124, t: "Android App Process", s: "app_uid · Mount NS · Seccomp", c: C.androidSoft, st: C.android, on: step >= 3 },
-      { id: "wms", x: 750, y: 392, w: 225, h: 124, t: "SceneSessionMgr", s: "ISession::Connect", c: C.ohSoft, st: C.oh, on: step >= 5 },
+      { id: "appmgr", x: 300, y: 196, w: 225, h: 92, t: "OH AppMgr / BMS", s: "APP_ANDROID · UID", c: C.ohSoft, st: C.oh, on: step >= 0 },
+      { id: "spawner", x: 590, y: 186, w: 295, h: 112, t: "zygote-x (Resident Bionic)", s: "AndroidSpawnClient · AT_SECURE", c: C.bridgeSoft, st: C.bridge, on: step >= 1 },
+      { id: "reg", x: 940, y: 186, w: 286, h: 112, t: "/system/android & BMS", s: "14-seg ART 17 · RO base.apk", c: C.surface2, st: "#94a3b8", on: step >= 2 },
+      { id: "child", x: 360, y: 392, w: 320, h: 124, t: "Bionic App Process", s: "normal_hap · TokenID · linker64", c: C.androidSoft, st: C.android, on: step >= 3 },
+      { id: "wms", x: 750, y: 392, w: 225, h: 124, t: "SceneBoard WMS", s: "ISession::Connect", c: C.ohSoft, st: C.oh, on: step >= 5 },
       { id: "rs", x: 1010, y: 392, w: 216, h: 124, t: "OH RenderService", s: "60/120 Hz First Frame", c: C.ohSoft, st: C.oh, on: step >= 5 }
     ];
 
     // Ownership Firewall Banner
     roundRect(54, 332, 1172, 34, 8, step === 4 ? C.androidSoft : C.surface2, step === 4 ? C.android : C.border, step === 4 ? 2.2 : 1.2);
-    drawLabelCentered("▲ ROOT-OWNED IMMUTABLE ZONE (root:root · 0555 runtime · 0644 APKs · 0600 registry)   |   ▼ APP SANDBOX ZONE (app_uid · 0700 private data · NoNewPrivs · Seccomp)", W / 2, 353, "700 11.5px 'JetBrains Mono', monospace", step === 4 ? C.android : C.ink2);
+    drawLabelCentered("▲ SYSTEM READ-ONLY ZONE (/system/android · BMS APP_ANDROID · unmodified base.apk)   |   ▼ APP SANDBOX ZONE (app_uid · normal_hap:s0 · TokenID · 0700 data)", W / 2, 353, "700 11.5px 'JetBrains Mono', monospace", step === 4 ? C.android : C.ink2);
 
     nodes.forEach((n) => {
       ctx.save();
@@ -437,11 +437,11 @@
 
     // Bottom Status Strip
     const hudItems = [
-      ["AUTH", "SO_PEERCRED = foundation"],
-      ["SCRIPTS", "0 shell scripts (JSON only)"],
-      ["SANDBOX", step >= 3 ? "Mount NS + Seccomp=2" : "Preparing..."],
-      ["APK MMAP", step >= 4 ? "RO apks/<ver-sha>/base.apk" : "Verified in registry"],
-      ["WINDOW", step >= 5 ? "Owns OH Main Session" : "Pending Attach"]
+      ["LAUNCH", "AppMgr → AndroidSpawnClient"],
+      ["SCRIPTS", "0 shell scripts · 0 HAP clones"],
+      ["SANDBOX", step >= 3 ? "normal_hap:s0 + TokenID" : "Preparing..."],
+      ["LINKER", step >= 4 ? "/system/android/bin/linker64" : "Preloaded in zygote-x"],
+      ["WINDOW", step >= 5 ? "SceneBoard ISession Live" : "Pending Attach"]
     ];
     hudItems.forEach(([k, v], i) => {
       const hx = 54 + i * 238;
@@ -486,12 +486,12 @@
               { w: 0.26, t: "SMASHED LOCALS!", s: "+32..+135", c: C.danger, st: "#fff", pulse: true },
               { w: 0.23, t: "SMASHED LR → SIGSEGV!", s: "+136..+151", c: C.danger, st: "#fff", pulse: true }
             ],
-        botLabel: isFix ? "libbionic_bridge Unconditional Stack Converter (0 locks · 0 dladdr)" : "OH musl sigaction() Writes 152 Bytes Directly Into 32-Byte Android Buffer",
+        botLabel: isFix ? "Real AOSP Bionic libc.so (ADR-0014 Bionic-Native — Zero Translation Needed)" : "OH musl sigaction() Writes 152 Bytes Directly Into 32-Byte Android Buffer",
         botSegs: isFix
           ? [
-              { w: 0.34, t: "Convert 8B ↔ kernel rt_sigaction", s: "ARM64 kernel identical", c: C.bridgeSoft, st: C.bridge },
-              { w: 0.33, t: "Reorder handler / flags / mask", s: "Pure stack ops", c: C.bridgeSoft, st: C.bridge },
-              { w: 0.33, t: "Route via ART sigchain", s: "Async-signal-safe (0 locks)", c: C.androidSoft, st: C.android }
+              { w: 0.34, t: "Native Bionic sigaction()", s: "Direct 32 B struct", c: C.androidSoft, st: C.android },
+              { w: 0.33, t: "Direct ARM64 rt_sigaction", s: "Same Linux kernel ABI", c: C.bridgeSoft, st: C.bridge },
+              { w: 0.33, t: "Native ART sigchain", s: "0 locks · 0 dladdr()", c: C.androidSoft, st: C.android }
             ]
           : [
               { w: 0.16, t: "sa_handler", s: "8B +0 (swapped!)", c: C.ohSoft, st: C.oh },
@@ -502,19 +502,19 @@
       },
       addrinfo: {
         title: "struct addrinfo (Same 48 B Size — Swapped Pointers at +32 & +40!)",
-        topLabel: isFix ? "libbionic_bridge Deep-Copies & Swaps Fields Cleanly" : "OH musl addrinfo (+32 = ai_addr, +40 = ai_canonname)",
+        topLabel: isFix ? "Real AOSP Bionic getaddrinfo() — Native Layout & BSD Codes" : "OH musl addrinfo (+32 = ai_addr, +40 = ai_canonname)",
         topSegs: [
           { w: 0.34, t: "flags / family / socktype / len", s: "24 B (+0..+23)", c: isFix ? C.androidSoft : C.ohSoft, st: isFix ? C.android : C.oh },
           { w: 0.30, t: isFix ? "ai_canonname (char*)" : "ai_addr (sockaddr*)", s: "+32", c: isFix ? C.androidSoft : C.danger, st: isFix ? C.android : "#fff", pulse: !isFix },
           { w: 0.24, t: isFix ? "ai_addr (sockaddr*)" : "ai_canonname (char*)", s: "+40", c: isFix ? C.androidSoft : C.danger, st: isFix ? C.android : "#fff", pulse: !isFix },
           { w: 0.12, t: "next", s: "+48", c: C.surface2, st: C.border }
         ],
-        botLabel: isFix ? "Every Android DSO Shares Consistent Bionic Allocation & freeaddrinfo()" : "Android DSO Reads Hostname as IP Address & Crashes in freeaddrinfo()!",
+        botLabel: isFix ? "Every Android DSO Calls Native Bionic + OH NetManager via Bionic oh-kit" : "Android DSO Reads Hostname as IP Address & Crashes in freeaddrinfo()!",
         botSegs: isFix
           ? [
-              { w: 0.34, t: "Translate AI_* hints", s: "OH NetManager DNS", c: C.bridgeSoft, st: C.bridge },
-              { w: 0.33, t: "Map EAI_* (-2 → +8)", s: "BSD positive codes", c: C.bridgeSoft, st: C.bridge },
-              { w: 0.33, t: "Cross-DSO freeaddrinfo()", s: "Zero heap corruption", c: C.androidSoft, st: C.android }
+              { w: 0.34, t: "Real Bionic DNS Resolver", s: "Native AI_* & EAI_*", c: C.androidSoft, st: C.android },
+              { w: 0.33, t: "OH DNS via oh-kit/netconn", s: "Bionic-rebuilt client", c: C.bridgeSoft, st: C.bridge },
+              { w: 0.33, t: "Native Bionic freeaddrinfo()", s: "Zero pointer swap", c: C.androidSoft, st: C.android }
             ]
           : [
               { w: 0.50, t: "Reads binary IP bytes as UTF-8 string!", s: "ICU / folly abort", c: C.dangerSoft, st: C.danger, pulse: true },
@@ -546,21 +546,21 @@
       },
       stdio: {
         title: "Legacy __sF[3] (152 B Inline FILEs) & C++ libc++ (std::__ndk1 vs std::__h)",
-        topLabel: isFix ? "AOSP OpenBSD stdio inside libbionic_bridge over Linux FDs 0/1/2" : "Untranslated &__sF[2] Passed Directly to OH musl vfprintf()",
+        topLabel: isFix ? "Real AOSP Bionic OpenBSD stdio (__sF[3]) Natively Inside Bionic Process" : "Untranslated &__sF[2] Passed Directly to OH musl vfprintf()",
         topSegs: isFix
           ? [
-              { w: 0.50, t: "Single Authoritative __sF[3] + OpenBSD stdio", s: "Covers fgets, fgetc, fscanf, flockfile, funopen", c: C.androidSoft, st: C.android },
-              { w: 0.50, t: "Shared Linux FDs (0, 1, 2, files)", s: "Zero musl FILE* mismatch", c: C.bridgeSoft, st: C.bridge }
+              { w: 0.50, t: "Native AOSP Bionic libc + __sF[3]", s: "Full OpenBSD stdio out of the box", c: C.androidSoft, st: C.android },
+              { w: 0.50, t: "Direct Linux FDs (0, 1, 2, files)", s: "Zero musl FILE* mismatch", c: C.bridgeSoft, st: C.bridge }
             ]
           : [
               { w: 0.42, t: "Android &__sF[2] (152 B struct)", s: "Not a musl FILE*", c: C.androidSoft, st: C.android },
               { w: 0.58, t: "musl dereferences f->write at wrong offset → SIGSEGV!", s: "Instant crash", c: C.danger, st: "#fff", pulse: true }
             ],
-        botLabel: isFix ? "Bionic Linker Namespace Keeps std::__ndk1 Isolated From OH std::__h" : "OH Global Linker Scope Binds APK C++ Imports to OH std::__h",
+        botLabel: isFix ? "AOSP linker64 Keeps std::__ndk1 Native & Quarantines OH std::__h in GPU Island" : "OH Global Linker Scope Binds APK C++ Imports to OH std::__h",
         botSegs: isFix
           ? [
-              { w: 0.50, t: "APK binds to app's libc++_shared.so (std::__ndk1)", s: "Inside Bionic Domain", c: C.androidSoft, st: C.android },
-              { w: 0.50, t: "OH libraries bind to /system/lib64/libc++.so (std::__h)", s: "Inside OH Domain", c: C.ohSoft, st: C.oh }
+              { w: 0.50, t: "APK binds to real libc++_shared.so (std::__ndk1)", s: "Default Bionic app namespace", c: C.androidSoft, st: C.android },
+              { w: 0.50, t: "OH libc++ (std::__h) isolated in GPU Island", s: "Only Mali/Mesa 27 vendor libs via libmc", c: C.ohSoft, st: C.oh }
             ]
           : [
               { w: 0.50, t: "APK expects std::__ndk1::string", s: "Android NDK ABI", c: C.androidSoft, st: C.android },
@@ -600,7 +600,7 @@
     // Status footer banner
     roundRect(54, 574, 1172, 54, 10, isFix ? C.androidSoft : C.dangerSoft, isFix ? C.android : C.danger, 1.8);
     drawLabelCentered(
-      isFix ? "✓ BRIDGE MODE: Byte-exact layout translation verified at build time — zero stack/heap corruption." : "💥 NAIVE MODE: Incompatible userspace byte layouts corrupt stack frames, pointers, or audio buffers!",
+      isFix ? "✓ BIONIC-NATIVE (ADR-0014): Apps execute real AOSP Bionic directly — zero Bionic-on-musl struct translation!" : "💥 NAIVE MODE: Incompatible userspace byte layouts corrupt stack frames, pointers, or audio buffers!",
       W / 2, 606, "700 15px Inter, sans-serif", isFix ? C.android : "#fecaca"
     );
   }
@@ -614,8 +614,8 @@
 
     drawGrid(mode === "dual" ? C.android : C.danger);
     drawHeader(ch, mode === "preload"
-      ? "Why LD_PRELOAD + dladdr() fails: signal-handler loader-lock deadlocks & undecidable callers"
-      : "ADR-0011: OH ld-musl never loads Android .so files — deterministic load-time binding");
+      ? "Why musl-host + LD_PRELOAD + dladdr() fails: signal deadlocks & endless APK shim chasing"
+      : "ADR-0014 Inverted Boundary: Bionic-Native App Process + Bionic oh-kit + Bounded libmc GPU Island");
 
     if (mode === "preload") {
       roundRect(54, 178, 1172, 444, 14, C.surface, C.danger, 2);
@@ -638,46 +638,49 @@
       drawFlowLine(1030, 340, 760, 392, C.oh, 55);
 
       roundRect(140, 534, 1000, 62, 10, C.surface2, C.border, 1.4);
-      drawLabelCentered("Also fails on: tail calls · function pointers · /proc/self/fd/N loads · fork() inside multi-threaded dlopen()", W / 2, 570, "700 14px 'JetBrains Mono', monospace", C.warn);
+      drawLabelCentered("Also fails on: tail calls · function pointers · /proc/self/fd/N · 506+ musl shim chasing infinite APKs", W / 2, 570, "700 14px 'JetBrains Mono', monospace", C.warn);
     } else {
-      // Left: OH/musl Domain
-      roundRect(54, 178, 520, 444, 14, C.ohSoft, C.oh, 2);
-      drawLabelCentered("OH / MUSL DOMAIN (OH ld-musl)", 314, 210, "800 14px 'JetBrains Mono', monospace", C.oh);
-      roundRect(86, 236, 456, 86, 10, C.surface, C.oh, 1.5);
-      drawLabelCentered("ART (libart.so) & OH Host Frameworks", 314, 272, "800 16px Inter, sans-serif", C.ink);
-      drawLabelCentered("OH libc++ (std::__h) · Native OH Services", 314, 298, "600 12.5px 'JetBrains Mono', monospace", C.ink2);
+      // Left (Main World): Bionic-Native App Process
+      roundRect(54, 178, 720, 444, 14, C.androidSoft, C.android, 2.2);
+      drawLabelCentered("BIONIC-NATIVE APP PROCESS (/system/android/bin/linker64)", 414, 210, "800 14px 'JetBrains Mono', monospace", C.android);
 
-      roundRect(86, 486, 456, 104, 10, C.surface, C.oh, 1.5);
-      drawLabelCentered("OH /system/lib64/libc.so (musl)", 314, 528, "800 16px Inter, sans-serif", C.ink);
-      drawLabelCentered("Zero LD_PRELOAD · Zero overhead · Untouched", 314, 556, "600 12.5px 'JetBrains Mono', monospace", C.ink2);
-      drawFlowLine(314, 322, 314, 486, C.oh, 42);
+      roundRect(84, 232, 660, 96, 10, C.surface, C.android, 1.6);
+      drawLabelCentered("Unmodified APKs · AOSP 17 ART (3 patches) · WebView", 414, 266, "800 17px Inter, sans-serif", C.ink);
+      drawLabelCentered("Real Bionic libc · RELR · APS2 · IFUNC · DF_STATIC_TLS · std::__ndk1 · Zero .so rewrite", 414, 296, "600 12px 'JetBrains Mono', monospace", C.ink2);
 
-      // Right: Android/Bionic Domain
-      roundRect(654, 178, 572, 444, 14, C.androidSoft, C.android, 2);
-      drawLabelCentered("ANDROID / BIONIC DOMAIN (libwl_bionic_loader)", 940, 210, "800 14px 'JetBrains Mono', monospace", C.android);
+      roundRect(84, 352, 660, 120, 10, C.bridgeSoft, C.bridge, 2);
+      drawLabelCentered("Bionic oh-kit (35 OH Client Subsystems Rebuilt for Bionic)", 414, 384, "800 16.5px Inter, sans-serif", C.ink);
+      drawLabelCentered("samgr · ipc · wms · rs · mmi · imf · audio · camera · bms · ability · datashare", 414, 412, "600 12px 'JetBrains Mono', monospace", C.ink2);
+      drawLabelCentered(sigActive ? "✓ Native Bionic sigaction() in 12 ns — ZERO dladdr(), ZERO musl lock!" : "~12.3k OH 7.0 files + 98 patches · Bounded per-OH-release refresh (ADR-0014 S1)", 414, 444, "700 12.5px 'JetBrains Mono', monospace", sigActive ? C.android : "#c7d2fe");
 
-      roundRect(686, 232, 508, 86, 10, C.surface, C.android, 1.5);
-      drawLabelCentered("APK / WebView / Superpack ARM64 .so", 940, 266, "800 16px Inter, sans-serif", C.ink);
-      drawLabelCentered("Direct APK mmap · RELR · APS2 · In-proc IFUNC · std::__ndk1", 940, 292, "600 12px 'JetBrains Mono', monospace", C.ink2);
+      roundRect(84, 498, 660, 92, 10, C.kernel, "#64748b", 1.6);
+      drawLabelCentered("Direct Linux ARM64 Syscalls + OH Kernel IPC / Sockets / DMA-BUF", 414, 534, "800 15px Inter, sans-serif", C.ink);
+      drawLabelCentered("Real Bionic libc executes directly on kernel — zero app-side musl shim!", 414, 562, "600 12px 'JetBrains Mono', monospace", C.android);
 
-      roundRect(686, 344, 508, 128, 10, C.bridgeSoft, C.bridge, 2);
-      drawLabelCentered("libbionic_bridge + Two-Faced NDK Adapters", 940, 374, "800 16px Inter, sans-serif", C.ink);
-      drawLabelCentered("Pure-futex Bionic pthreads · OpenBSD stdio · TLSDESC + 64KB TLS", 940, 400, "600 11.5px 'JetBrains Mono', monospace", C.ink2);
-      drawLabelCentered(sigActive ? "✓ Signal handled in 12 ns — ZERO locks, ZERO dladdr()!" : "Async-signal-safe sigaction → ART sigchain · CI ABI Parity Gates", 940, 434, "700 12.5px 'JetBrains Mono', monospace", sigActive ? C.android : "#c7d2fe");
+      drawFlowLine(414, 328, 414, 352, C.android, 46);
+      drawFlowLine(414, 472, 414, 498, C.bridge, 46);
 
-      roundRect(686, 502, 508, 88, 10, C.kernel, "#64748b", 1.6);
-      drawLabelCentered("Direct Linux ARM64 Syscalls (futex / rt_sigaction / mmap)", 940, 538, "800 15px Inter, sans-serif", C.ink);
-      drawLabelCentered("Build-verified against AOSP NDK .map.txt + curated bionic-unit-tests", 940, 566, "600 12px 'JetBrains Mono', monospace", C.android);
+      // Right: Narrow Bounded Musl GPU Island
+      roundRect(814, 178, 412, 444, 14, C.ohSoft, C.oh, 2);
+      drawLabelCentered("BOUNDED MUSL GPU ISLAND", 1020, 210, "800 14px 'JetBrains Mono', monospace", C.oh);
 
-      drawFlowLine(940, 318, 940, 344, C.android, 46);
-      drawFlowLine(940, 472, 940, 502, C.bridge, 46);
+      roundRect(842, 236, 356, 112, 10, C.surface, C.oh, 1.5);
+      drawLabelCentered("Mali / Mesa GPU Driver Blob", 1020, 272, "800 16px Inter, sans-serif", C.ink);
+      drawLabelCentered("D600: libGLES_mali + 27 musl vendor libs", 1020, 298, "600 12px 'JetBrains Mono', monospace", C.ink2);
+      drawLabelCentered("+ OH libc++ (std::__h quarantined here)", 1020, 322, "600 12px 'JetBrains Mono', monospace", C.oh);
 
-      // Middle clean JNI & DNS/Thread handoffs
-      drawFlowLine(542, 276, 686, 276, C.bridge, 40);
-      roundRect(584, 260, 60, 26, 6, C.bridge, null, 0);
-      drawLabelCentered("JNI", 614, 278, "800 12px 'JetBrains Mono', monospace", "#fff");
+      roundRect(842, 376, 356, 102, 10, C.bridgeSoft, C.bridge, 1.8);
+      drawLabelCentered("libmc + egl-glue", 1020, 412, "800 16.5px Inter, sans-serif", C.ink);
+      drawLabelCentered("349 musl → Bionic symbols only", 1020, 440, "700 13px 'JetBrains Mono', monospace", C.android);
+      drawLabelCentered("Bounded per-SoC GPU island", 1020, 462, "600 11.5px 'JetBrains Mono', monospace", C.ink2);
 
-      drawFlowLine(686, 430, 542, 534, C.cyan, 32);
+      roundRect(842, 504, 356, 86, 10, C.surface, C.oh, 1.4);
+      drawLabelCentered("Isolated Linker Namespace", 1020, 538, "800 15px Inter, sans-serif", C.ink);
+      drawLabelCentered("Zero musl libc leak into APK world", 1020, 564, "600 12px 'JetBrains Mono', monospace", C.ink2);
+
+      drawFlowLine(1020, 348, 1020, 376, C.oh, 40);
+      drawFlowLine(1020, 478, 1020, 504, C.bridge, 40);
+      drawFlowLine(744, 412, 842, 412, C.bridge, 44);
     }
   }
 
@@ -744,19 +747,19 @@
 
     const specs = {
       rpc: {
-        left: ["Isolated Client App", "uid=20010042", "IBinder.transact()", "Parcel + sealed memfd"],
-        mid: ["SocketBinder Transport", "AF_UNIX sendmsg()", "+ SCM_RIGHTS (FD passing)", "+ F_SEAL_SHRINK (no SIGBUS)", "+ SO_PEERCRED auth"],
-        right: ["Shared Play Services Host", "uid=20010008 (ADR-0001)", "Binder.onTransact()", "Verified CallingUid!"]
+        left: ["Isolated Bionic App", "uid=20010042 (normal_hap)", "IBinder.transact()", "Parcel + sealed memfd"],
+        mid: ["OH IPC / SocketBinder", "liboh_binder_transport.so", "+ FD / F_SEAL_SHRINK", "+ Kernel GetCallingUid()", "2,000-call stress contract"],
+        right: ["Shared Play / microG Host", "uid=20010008 (APP_ANDROID)", "Route A: OP6/N30/8T Play", "Route B: D600 microG"]
       },
       secondary: {
-        left: ["Primary App Process", "uid=20010042", "Inherited WL_SPAWNER_FD", "Requests :service / isolated"],
-        mid: ["appspawn-x Authority", "Checks registry declared list", "Enforces process count cap", "AppMgr Sibling Record (:phoenix survives)", "Isolated UID if isolated"],
-        right: ["Secondary / Isolated Proc", "com.app:service", "IPC in 0700 private dir", "Clean exit with primary"]
+        left: ["Primary Bionic Process", "uid=20010042 (normal_hap)", "Declares :persistent", "or isolatedProcess"],
+        mid: ["OH AppMgr + zygote-x", "Checks BMS manifest", "APP_ANDROID processes", "AppMgr Sibling Record", "Isolated UID if isolated"],
+        right: ["Secondary / Isolated Proc", "com.app:persistent", "normal_hap · OH IPC", "Survives UI; ends on stop"]
       },
       install: {
-        left: ["Play Store (Unprivileged)", "Downloads APK + splits", "Closes write FileBridges", "User confirms install"],
-        mid: ["westlake_installd (Root)", "Verifies APK v2/v3 lineage", "Builds verified HAP stub", "Atomic apks/<ver-sha>/", "Atomic registry/<pkg>.json"],
-        right: ["OH BMS + Home Launcher", "Assigns OH UID & Token", "Adds Home Screen Icon", "Launchable immediately!"]
+        left: ["Play / Aurora (Unpriv)", "Downloads APK + splits", "Closes write FDs", "User confirms install"],
+        mid: ["OH BMS + libapk_installer", "Verifies APK v2/v3 certs", "Copies base.apk unmodified", "Zero HAP clone / .so edit", "Registers APP_ANDROID"],
+        right: ["OH Home + AppMgr", "Kernel UID + TokenID", "Adds Home Screen Icon", "Ready for zygote-x!"]
       }
     };
     const sp = specs[mode];
@@ -795,16 +798,16 @@
 
     // Layer 2: Top Boundary
     roundRect(54, 296, 1172, 92, 12, C.bridgeSoft, isA17 ? C.android : C.bridge, isA17 ? 2.8 : 1.8);
-    drawLabelCentered(`TOP BOUNDARY · ADR-0011 Bionic/NDK + Clean Upstream AOSP ${isA17 ? "17 (API 37)" : "15 (API 35)"}`, W / 2, 332, "800 17px Inter, sans-serif", C.ink);
-    drawLabelCentered(isA17 ? "Small Bionic delta (LIBC_36/37) · Dynamic sysconf(_SC_PAGESIZE) · Clean ART rebase · Vulkan + ANGLE · ACCESS_LOCAL_NETWORK" : "LIBC..LIBC_35 build-verified · Minimal diff against upstream AOSP makes future rebases routine", W / 2, 362, "600 12.5px 'JetBrains Mono', monospace", "#e0e7ff");
+    drawLabelCentered(`TOP BOUNDARY · Native Bionic + AOSP ${isA17 ? "17 r1 (Soong · 3 ART Patches)" : "15 (API 35)"}`, W / 2, 332, "800 17px Inter, sans-serif", C.ink);
+    drawLabelCentered(isA17 ? "Native LIBC_36/37 · 16 KB page-size safe · Safer Native DCL · SDK_INT 37 gated on Play + D600 resize" : "LIBC..LIBC_35 verified · Minimal mirrored AOSP patches (68 files) make rebases routine", W / 2, 362, "600 12.5px 'JetBrains Mono', monospace", "#e0e7ff");
 
     // Layer 3: Bottom Boundary (Shock Absorber)
     const shockPulse = isOH7 ? 0.78 + 0.22 * Math.sin(state.wallClock * 6) : 1;
     ctx.save();
     ctx.globalAlpha = shockPulse;
     roundRect(54, 414, 1172, 92, 12, C.bridgeSoft, isOH7 ? C.oh : C.bridge, isOH7 ? 3 : 1.8);
-    drawLabelCentered(`BOTTOM BOUNDARY · Versioned C Host Adapters (${isOH7 ? "oh70 Profile — Absorbing Churn!" : "oh61 Profile"})`, W / 2, 450, "800 17px Inter, sans-serif", C.ink);
-    drawLabelCentered(isOH7 ? "Quarantines OH private C++ innerkits (AppMgr, SceneBoard ISession, BufferHandle) so churn NEVER leaks upward!" : "Thin C boundary decouples OH innerkits from Android domain", W / 2, 480, "600 12.5px 'JetBrains Mono', monospace", isOH7 ? "#fed7aa" : C.ink2);
+    drawLabelCentered(`BOTTOM BOUNDARY · Bionic oh-kit + libmc GPU Island (${isOH7 ? "OH 7.0.0.39 — Absorbing Churn!" : "OH 6.1 Profile"})`, W / 2, 450, "800 17px Inter, sans-serif", C.ink);
+    drawLabelCentered(isOH7 ? "35 Bionic oh-kit subsystems + 38 ohos_patches + 349-sym libmc isolate OH innerkits from Android APKs!" : "Bounded oh-kit + mirrored patches decouple OH innerkits from Bionic apps", W / 2, 480, "600 12.5px 'JetBrains Mono', monospace", isOH7 ? "#fed7aa" : C.ink2);
     ctx.restore();
 
     // Layer 4: OH Firmware
@@ -880,7 +883,7 @@
       const curS = state.abiStructOverride || "sigaction";
       wrap.innerHTML = `
         <button class="stage-btn ${!state.abiBridgeMode ? "danger" : ""}" data-act="abi-naive">${sBtn("abi-naive", "💥 Naive Crash")}</button>
-        <button class="stage-btn ${state.abiBridgeMode ? "emerald" : ""}" data-act="abi-fix">${sBtn("abi-fix", "✓ Dual-Domain Fix")}</button>
+        <button class="stage-btn ${state.abiBridgeMode ? "emerald" : ""}" data-act="abi-fix">${sBtn("abi-fix", "✓ Native Bionic (ADR-0014)")}</button>
         <button class="stage-btn ${curS === "sigaction" ? "active" : ""}" data-act="s-sigaction">sigaction</button>
         <button class="stage-btn ${curS === "addrinfo" ? "active" : ""}" data-act="s-addrinfo">addrinfo</button>
         <button class="stage-btn ${curS === "opensles" ? "active" : ""}" data-act="s-opensles">OpenSL</button>
@@ -888,8 +891,8 @@
       `;
     } else if (ch.scene === "dualdomain") {
       wrap.innerHTML = `
-        <button class="stage-btn ${state.dualModeOverride === "preload" ? "danger" : ""}" data-act="d-preload">${sBtn("d-preload", "LD_PRELOAD")}</button>
-        <button class="stage-btn ${state.dualModeOverride === "dual" ? "emerald" : ""}" data-act="d-dual">${sBtn("d-dual", "ADR-0011 Dual-Domain")}</button>
+        <button class="stage-btn ${state.dualModeOverride === "preload" ? "danger" : ""}" data-act="d-preload">${sBtn("d-preload", "musl + LD_PRELOAD")}</button>
+        <button class="stage-btn ${state.dualModeOverride === "dual" ? "emerald" : ""}" data-act="d-dual">${sBtn("d-dual", "ADR-0014 Native Bionic")}</button>
         <button class="stage-btn" data-act="d-signal">${sBtn("d-signal", "⚡ Inject Signal During dlopen()")}</button>
       `;
     } else if (ch.scene === "graphics") {
