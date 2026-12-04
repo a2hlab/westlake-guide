@@ -169,7 +169,7 @@
     "ch8.s2ThGate": "退出门禁",
     "ch8.s2P1Status": "静态审计已完成",
     "ch8.s2P1Gate": "0 未处理 NDK 强依赖；BMS 安装率 ≥ 99.8%",
-    "ch8.s2P2Status": "Arm A 运行中",
+    "ch8.s2P2Status": "Arm A 已完成 · 25/30",
     "ch8.s2P2Gate": "完整去重失败账本（平台 vs GMS vs 排除项）",
     "ch8.s2P3Status": "长尾清零冲刺",
     "ch8.s2P3Gate": "Arm A ≥ 99.0% 且 Arm B（剔除认证/Widevine）≥ 99.0%；0 故障日志",
@@ -262,7 +262,7 @@
     "ch8.s2ArmADesc": `实测国内主流头部应用（微信、支付宝国内/HK、淘宝、小红书、抖音、高德、滴滴、美团、B 站、爱奇艺、WPS、米家等；先跑本地已有 30+ 款，再扩至 Top-100/300）。彻底剔除 Google 生态干扰，直接定位框架、GPU 驱动与商业加固壳差距。`,
     "ch8.s2ArmBDesc": `面向客户真实 GMS 场景，采用 <strong>microG + 真实主板身份（True Board ID）</strong> 替代 <code>default/eng</code> 调试指纹。明确将 <strong>Google 认证 / 强 Play Integrity 限制应用</strong> 与 <strong>Widevine DRM 加密播放</strong> 划出 99% 达标分母（仍通过 <code>RC-23</code> 保证查询不崩溃），其余全部纳入 <strong>≥ 99.0%</strong> 收口目标。`,
     "ch8.s2P1Desc": `<strong>全量静态依赖账本（983 包，149s 跑完）：</strong>已精准锁定 <code>libcamera2ndk.so</code> 为全量唯一高优缺失 NDK 库（<strong>22 个应用</strong>；<code>libneuralnetworks.so</code> 仅 1 个、<code>libamidi.so</code> 为 0、纯 32 位仅 2 个、<code>PairIP</code> 233 个、<code>≥8</code> Split XAPK 113 个）。在过夜全量前优先补齐 <code>libcamera2ndk.so</code> 与 <code>RC-20</code> 多 Split BMS 安装器。`,
-    "ch8.s2P2Desc": `<strong>双板并行 A/B 全量 L4 Sweep：</strong>先跑 Arm A（国内 30→300 基线），再做受控 GMS A/B 对照（<code>microG + True Board ID</code> vs 基线），随后过夜跑满 1,000 包全量并对标原生 Android 17。`,
+    "ch8.s2P2Desc": `<strong>双板并行 A/B 全量 L4 Sweep：</strong><strong>Arm A 国内 30 款头部基线已完成</strong>——<strong>25/30（83.3%）</strong> 无崩溃实拍可用（<strong>27/30 = 90.0%</strong> 成功渲染 UI、<strong>0%</strong> PairIP 对比 HK1000 侧载 35%、0 <code>RC-05</code> 冻杀；支付宝国内/HK、淘宝、抖音、快手、B 站、滴滴、小红书、WPS、米家、高德、爱奇艺、腾讯视频、优酷、剪映均已实机亮屏，<a href="media/stage2-cn-ab-baseline-contact-sheet.jpg" target="_blank" rel="noopener">查看 20 款国内实拍图 ↗</a>），并精准隔离 5 个长尾平台根因（<code>RC-31</code> <code>liboh_kit_avcodec</code>、<code>RC-32</code> <code>liboh_media_bridge</code>、<code>RC-33</code> <code>BluetoothAdapter</code> 空指针、<code>RC-34</code> <code>GCloudCore</code>、<code>RC-35</code> 微信）。下一步推进 Arm B <code>microG + True Board ID</code> 对照及过夜全量 1,000 包 Sweep。`,
     "ch8.s2P3Desc": `<strong>多轮长尾清零与生产态对齐：</strong>收口 Mesa <code>RC-22/29</code>、OH AVCodec/媒体与加载器长尾缺陷、剩余阻断服务、<strong>SELinux Enforcing</strong> + 非 Root 生产态环境一致性（防加固壳误杀）及 microG 差量；每个修复强制沉淀为 L2 探针与 L3 回归用例。`,
     "ch8.s2P4Desc": `<strong>三级发版治理体系：</strong>PR 门禁（~5 分钟 L1+L2+安全+dEQP）· 每日构建（~30 分钟静态 Diff + 双轨 Top-100 + 盲测 30）· 客户 RC/GA 发版（强制过夜全量 L4 ≥ 99.0% + Top-50 登录后 E2E）。`,
     "vid.hint": `<strong>交互提示：</strong>随时点击视频右上角的场景控制按钮——或直接点击画面里的架构节点——即可实时切换 ABI 内存布局、注入 <code>dlopen()</code> 信号死锁、单步推进零拷贝 GPU 交换链、演示 <code>SocketBinder</code> 与双端版本升级。`
