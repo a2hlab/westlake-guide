@@ -65,7 +65,7 @@
       </div>
 
       <div class="status-note" data-i18n-html="hero.scope">
-        <strong>Architecture &amp; live certification status (Dec 2026):</strong> This guide documents Westlake's converged <strong>ADR-0014</strong> Bionic-native architecture (AOSP 17 ART + <code>/system/android/bin/linker64</code> + Bionic <code>oh-kit</code> + bounded <code>libmc</code> GPU island + native OH <code>BMS APP_ANDROID</code> / <code>zygote-x</code>) and its <strong>Stage-1 dual-board OH 7.0 certification</strong> (<code>OP8T</code> &amp; <code>OP6T</code>: <strong>16/16 L2 suites = 109/109 PASS</strong>, <strong>6/6 host security</strong>, <strong>8/8+7/7 L1 wire contracts</strong>, <strong>25/25 dEQP-EGL</strong>, <strong>96.6% API 37 NDK</strong>, <strong>0 new P0 RCs across 40 unseen blind-holdout apps</strong>), plus the <strong>Stage-2 ≥ 99% deterministic compatibility roadmap</strong> (CN A/B control + GMS <code>microG + true board ID</code>).
+        <strong>Architecture &amp; live certification status (Dec 2026):</strong> This guide documents Westlake's converged <strong>ADR-0014</strong> Bionic-native architecture (AOSP 17 ART + <code>/system/android/bin/linker64</code> + Bionic <code>oh-kit</code> + bounded <code>libmc</code> GPU island + native OH <code>BMS APP_ANDROID</code> / <code>zygote-x</code>) and its <strong>OH 7.0 Wave-7 dual-board certification</strong> (<code>OP8T</code> &amp; <code>OP6T</code>: <strong>16/16 L2 suites = 109/109 PASS</strong>, <strong>6/6 host security</strong>, <strong>8/8+7/7 L1 wire contracts</strong>, <strong>25/25 dEQP-EGL</strong>, <strong>98.1% API 37 NDK</strong> with live SA 3008 <code>libcamera2ndk.so</code>, <strong>CN-30 Domestic Flagships 30/30 = 100.0%</strong> including WeChat via True Board ID), plus <strong>Phase-2B Customer GMS A/B</strong> (<code>microG 0.3.17 + True Board ID</code>: 0/18 crashes vs. 6/18 official GMS crashes).
       </div>
     </div>
   </section>
@@ -586,15 +586,15 @@
           </div>
         </div>
 
-        <!-- CARD 8B: Live Stage-1 Convergence Scorecard (Waves 1-6) -->
+        <!-- CARD 8B: Live Convergence Scorecard (Waves 1-7) -->
         <div class="card" id="live-results" style="margin-top: 1.35rem;">
           <div class="card-header">
-            <div class="card-title" data-i18n="ch8.resTitle">Live Hardware Certification · Stage-1 Convergence Scorecard (OH 7.0 · Waves 1–6)</div>
-            <span class="badge android" data-i18n="ch8.resBadge">Dual-Board Verified: OP8T &amp; OP6T (109/109 L2 · 0 FAIL)</span>
+            <div class="card-title" data-i18n="ch8.resTitle">Live Hardware Certification · Convergence Scorecard (OH 7.0 · Waves 1–7)</div>
+            <span class="badge android" data-i18n="ch8.resBadge">Dual-Board Verified: OP8T &amp; OP6T (109/109 L2 · CN-30 30/30)</span>
           </div>
           <div class="card-body">
             <p style="margin:0 0 1rem; color:var(--ink-2); font-size:0.93rem;" data-i18n-html="ch8.resIntro">
-              Across <strong>6 root-cause waves</strong> and <strong>236+ live tested apps</strong> on <code>OpenHarmony-7.0.0.38</code> (<code>mesa-adreno</code>), every L1/L2 contract gate is green on both <code>OP8T</code> and <code>OP6T</code>, and two consecutive zero-overlap blind holdouts (40 unseen HK1000 apps) produced <strong>0 new P0 platform root causes</strong>.
+              Across <strong>7 root-cause waves</strong> and <strong>265+ live tested apps</strong> on <code>OpenHarmony-7.0.0.38</code> (<code>mesa-adreno</code>), every L1/L2 contract gate is green on both <code>OP8T</code> and <code>OP6T</code>, API-37 NDK coverage reached <strong>98.1%</strong> (<code>libcamera2ndk.so</code> backed by live SA 3008), and the <strong>Domestic CN-30 flagship control suite hit 30/30 (100.0%)</strong> once <strong>True Board ID</strong> unblocked WeChat.
             </p>
             <div class="hud-grid">
               <div class="hud-cell">
@@ -614,73 +614,86 @@
               </div>
               <div class="hud-cell">
                 <div class="hud-k" data-i18n="ch8.m4k">API 37 NDK Coverage</div>
-                <div class="hud-v" style="color:var(--bridge);">96.6% (4,426 / 4,581)</div>
-                <div class="mono" style="font-size:0.74rem; color:var(--muted);" data-i18n="ch8.m4s">libOpenMAXAL.so live (Roblox)</div>
+                <div class="hud-v" style="color:var(--android-dark);">98.1% (4,495 / 4,581)</div>
+                <div class="mono" style="font-size:0.74rem; color:var(--muted);" data-i18n="ch8.m4s">libOpenMAXAL + libcamera2ndk (0 gaps)</div>
               </div>
               <div class="hud-cell">
-                <div class="hud-k" data-i18n="ch8.m5k">2× Blind Holdout (40 Unseen)</div>
-                <div class="hud-v" style="color:var(--bridge);">87.1% (27/31 Clean)</div>
-                <div class="mono" style="font-size:0.74rem; color:var(--muted);" data-i18n="ch8.m5s">0 new P0 RCs · 0/40 freezes</div>
+                <div class="hud-k" data-i18n="ch8.m5k">Domestic CN-30 Control</div>
+                <div class="hud-v" style="color:var(--android-dark);">30 / 30 (100.0%)</div>
+                <div class="mono" style="font-size:0.74rem; color:var(--muted);" data-i18n="ch8.m5s">Wave-7 + True Board ID (WeChat LIVE)</div>
               </div>
               <div class="hud-cell">
-                <div class="hud-k" data-i18n="ch8.m6k">983-APK Static Audit BOM</div>
-                <div class="hud-v" style="color:var(--oh-dark);">99.8% 64-bit · 1 Gap</div>
-                <div class="mono" style="font-size:0.74rem; color:var(--muted);" data-i18n="ch8.m6s">libcamera2ndk.so (22 apps) · PairIP 23.7%</div>
+                <div class="hud-k" data-i18n="ch8.m6k">Phase-2B GMS A/B (18 Apps)</div>
+                <div class="hud-v" style="color:var(--bridge);">0/18 Crashes (microG)</div>
+                <div class="mono" style="font-size:0.74rem; color:var(--muted);" data-i18n="ch8.m6s">vs. 6/18 Official GMS · G1/G2 isolated</div>
               </div>
             </div>
 
             <div class="grid-2" style="margin-top:1.1rem; align-items:start;">
               <div class="mini-card">
-                <span class="badge bridge" data-i18n="ch8.wBadge" style="margin-bottom:0.45rem;">Key Root Causes Closed (Waves 1–6)</span>
+                <span class="badge bridge" data-i18n="ch8.wBadge" style="margin-bottom:0.45rem;">Key Root Causes Closed (Waves 1–7)</span>
                 <ul style="margin:0.35rem 0 0; padding-left:1.1rem; font-size:0.86rem; color:var(--ink-2); line-height:1.68;" data-i18n-html="ch8.wList">
                   <li><strong>RC-01 / RC-02 (Graphics &amp; Media):</strong> Fixed BufferQueue deadlock, RGB565 alloc, shared <code>eglTerminate</code> (Taobao live), and full FFmpeg + OH AVCodec bridge (<code>media-contracts 9/9</code>, Duolingo).</li>
-                  <li><strong>RC-03 / RC-10 / RC-28 / RC-30 (Zero Background Crashes):</strong> Eliminated GMS <code>libsensor.so</code> abort loop, <code>RSRenderServiceConnectHub</code> &amp; <code>DataShare</code> shutdown crashes, and <code>DisplayEventReceiver</code> GC <code>SIGSEGV</code> (Messenger).</li>
-                  <li><strong>RC-05 (OH 5s <code>LIFECYCLE_TIMEOUT</code>):</strong> Off-main-thread 1800ms foreground watchdog — AlipayHK flipped from 16s kill to 90.2s live; Discord &amp; Farlight clean; <code>0/20</code> freezes in Blind Holdout.</li>
-                  <li><strong>RC-06b / RC-07 / RC-08 / RC-11 / RC-13:</strong> Real AccessToken permission checks (Flightradar24 CPU 374%→2%), SA 3009 audio ports, <code>Activity.recreate()</code> (GitHub), <code>:remote</code> provider filtering (<code>provider-manifest PASS</code>), and genuine AOSP-ABI <code>libOpenMAXAL.so</code> over <code>libwilhelm.so</code> (Roblox live).</li>
+                  <li><strong>RC-03 / RC-05 / RC-10 / RC-28 / RC-30:</strong> Eliminated GMS <code>libsensor.so</code> abort loop, OH 5s <code>LIFECYCLE_TIMEOUT</code> freezes (AlipayHK 90.2s, <code>0/40</code> blind-holdout freezes), <code>RSRenderService</code> &amp; <code>DataShare</code> shutdown crashes, and <code>DisplayEventReceiver</code> GC <code>SIGSEGV</code>.</li>
+                  <li><strong>RC-06b / RC-07 / RC-08 / RC-11 / RC-13:</strong> Real AccessToken permission checks (Flightradar24 CPU 374%→2%), SA 3009 audio ports, <code>Activity.recreate()</code>, <code>:remote</code> provider filtering (<code>provider-manifest PASS</code>), <code>libOpenMAXAL.so</code> (Roblox), and <strong>zero-stub SA 3008 <code>libcamera2ndk.so</code></strong> (<code>70</code> syms, <code>nopreload</code>, 22 apps).</li>
+                  <li><strong>Wave-7 Long-Tail Closures (RC-31..RC-35):</strong> Fixed <code>liboh_kit_avcodec.so</code> capability UAF (Meituan Keeta), <code>oh_media_player.cpp</code> races (JOOX 60s+ video), <code>BluetoothManagerAdapter</code> (Mi Fitness), deferred 1-turn root finish <code>T27</code> (Honor of Kings 3D landscape), and <strong>True Board ID <code>user/release-keys</code></strong> (WeChat <code>WelcomeActivity</code> live, <code>0</code> <code>libwechatnormsg.so</code> aborts).</li>
                 </ul>
               </div>
               <div class="mini-card" style="padding:0.85rem;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-                  <span class="badge android" data-i18n="ch8.imgBadge">Ground-Truth Visual Proof (Wave 6 · 16 Apps)</span>
-                  <a href="media/wave6-verified-contact-sheet.jpg" target="_blank" rel="noopener" style="font-size:0.78rem; color:var(--bridge); text-decoration:none; font-weight:600;" data-i18n="ch8.imgOpen">Open Full Image ↗</a>
+                  <span class="badge android" data-i18n="ch8.imgBadge">Ground-Truth Visual Proof (Wave 7 · CN-30 30/30)</span>
+                  <a href="media/wave7-verified-contact-sheet.jpg" target="_blank" rel="noopener" style="font-size:0.78rem; color:var(--bridge); text-decoration:none; font-weight:600;" data-i18n="ch8.imgOpen">Open Full Image ↗</a>
                 </div>
-                <a href="media/wave6-verified-contact-sheet.jpg" target="_blank" rel="noopener" style="display:block;">
-                  <img src="media/wave6-verified-contact-sheet.jpg" alt="Wave-6 live hardware screenshots on OH 7.0 OP8T and OP6T: AlipayHK, Roblox, Discord, Farlight, Word, Gmail, ShortPlay, Cash Frenzy, and 8 unseen Round-5 Blind Holdout apps" style="width:100%; max-height:360px; object-fit:cover; object-position:top; border-radius:8px; border:1px solid var(--border); display:block;">
+                <a href="media/wave7-verified-contact-sheet.jpg" target="_blank" rel="noopener" style="display:block;">
+                  <img src="media/wave7-verified-contact-sheet.jpg" alt="Wave-7 + True Board ID live hardware screenshots on OH 7.0 OP8T and OP6T: Meituan Keeta, JOOX Music, Mi Fitness, Xiaomi Home, WeChat Blue-Marble Earth WelcomeActivity, and Honor of Kings 3D landscape" style="width:100%; max-height:360px; object-fit:cover; object-position:top; border-radius:8px; border:1px solid var(--border); display:block;">
                 </a>
                 <p style="margin:0.45rem 0 0; font-size:0.78rem; color:var(--muted);" data-i18n="ch8.imgCap">
-                  Top rows: Wave-6 direct fixes &amp; re-verifications (AlipayHK, Roblox, Discord, Farlight, Word, Gmail, ShortPlay, Cash Frenzy). Bottom rows: Round-5 unseen Blind Holdout wins (Smule, EOBD Facile, Brain Test 5, Angry Birds Friends, Battle Cats, Piano Kids, PixAI, HDMI).
+                  Top row: Meituan Keeta (RC-31), JOOX Music (RC-32), Mi Fitness (RC-33), Xiaomi Home (RC-13 libcamera2ndk.so), WeChat (RC-35 True Board ID). Bottom: Honor of Kings 3D landscape (RC-34 T27) + dual-board 109/109 L2 proof. Also see Wave-6 16-app proof.
                 </p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- CARD 8C: Stage-2 Next-Phase Plan (>= 99% Deterministic Compatibility) -->
+        <!-- CARD 8C: Stage-2 Next-Phase Plan & Phase-2B Customer GMS A/B Results -->
         <div class="card" id="stage2-plan" style="margin-top: 1.35rem;">
           <div class="card-header">
-            <div class="card-title" data-i18n="ch8.s2Title">Stage-2 Next-Phase Plan · Bridging From ~87% Convergence to ≥ 99% Customer SLA</div>
-            <span class="badge oh" data-i18n="ch8.s2Badge">Zero Developer Changes · CN A/B Control + GMS microG / True Board ID</span>
+            <div class="card-title" data-i18n="ch8.s2Title">Stage-2 Execution &amp; Phase-2B Customer GMS A/B · Bridging to ≥ 99% Customer SLA</div>
+            <span class="badge oh" data-i18n="ch8.s2Badge">CN-30 30/30 (100%) · Phase-2B GMS A/B Complete</span>
           </div>
           <div class="card-body">
             <div class="callout bridge" style="margin-top:0; margin-bottom:1rem;" data-i18n-html="ch8.s2Why">
               <strong>Why full-corpus L4 sweeps are mandatory for ≥ 99% determinism:</strong> Even with <code>0</code> failures, a 40-app blind holdout only bounds failure rate to <code>≤ 7.2%</code> at 95% confidence (and misses <code>0.2%–2%</code> long-tail libraries like Roblox's <code>libOpenMAXAL.so</code> or <code>libcamera2ndk.so</code> across 22 apps). Certifying a customer SLA of <strong>≥ 99.0% with zero app modifications</strong> requires <strong>300–1,000+ full-corpus apps</strong> paired against stock Android.
             </div>
 
-            <div class="grid-2" style="margin-bottom:1.1rem;">
+            <div class="grid-2" style="margin-bottom:1.1rem; align-items:start;">
               <div class="mini-card">
-                <span class="badge android" data-i18n="ch8.s2ArmABadge" style="margin-bottom:0.4rem;">Arm A · Domestic CN A/B Control Corpus</span>
+                <span class="badge android" data-i18n="ch8.s2ArmABadge" style="margin-bottom:0.4rem;">Arm A · Domestic CN-30 A/B Control — 30/30 (100.0%)</span>
                 <h4 data-i18n="ch8.s2ArmATitle">Pure Zero-GMS / Zero-PairIP Runtime Ground Truth</h4>
                 <p data-i18n-html="ch8.s2ArmADesc">
-                  Tests domestic Mainland China flagships (WeChat, Alipay CN/HK, Taobao, Xiaohongshu, Douyin, Amap, Didi, Meituan, Bilibili, iQIYI, WPS, Mi Home, etc.; starting with 30+ on disk → expanding to Top-100/300). Isolates pure framework, GPU driver, and packer/anti-tamper defects with zero Google ecosystem confounding.
+                  Uploaded from <strong>25/30 (83.3%)</strong> in Wave-6 → <strong>29/30 (96.7%)</strong> in Wave-7 (Keeta, JOOX, Mi Fitness, Honor of Kings) → <strong>30/30 (100.0%)</strong> once genuine OnePlus 6T <strong>True Board ID</strong> (<code>user/release-keys</code>) flipped WeChat (<code>com.tencent.mm</code>) from <code>libwechatnormsg.so SIGABRT</code> to full live <code>WelcomeActivity</code> (<a href="media/stage2-cn-ab-baseline-contact-sheet.jpg" target="_blank" rel="noopener">20-app baseline ↗</a> · <a href="media/wave7-verified-contact-sheet.jpg" target="_blank" rel="noopener">Wave-7 + WeChat ↗</a>).
                 </p>
               </div>
               <div class="mini-card">
-                <span class="badge oh" data-i18n="ch8.s2ArmBBadge" style="margin-bottom:0.4rem;">Arm B · Customer GMS Track (microG + True Board ID)</span>
-                <h4 data-i18n="ch8.s2ArmBTitle">Customer GMS Target &amp; Explicit Exclusion Boundary</h4>
+                <span class="badge oh" data-i18n="ch8.s2ArmBBadge" style="margin-bottom:0.4rem;">Arm B · Phase-2B Customer GMS A/B (18 Apps Complete)</span>
+                <h4 data-i18n="ch8.s2ArmBTitle">Official Uncertified GMS vs. microG 0.3.17 + True Board ID</h4>
                 <p data-i18n-html="ch8.s2ArmBDesc">
-                  Targets customer GMS apps via <strong>microG + genuine certified board identity (True Board ID)</strong> replacing <code>default/eng</code> build fingerprints. Explicitly excludes <strong>strict Play Certification / Play Integrity attestation-gated apps</strong> and <strong>Widevine DRM playback</strong> (while keeping non-crashing <code>MediaDrm</code> query via <code>RC-23</code>); everything else enters the <strong>≥ 99.0%</strong> SLA denominator.
+                  <strong>Arm B2 (<code>microG 0.3.17 + True Board ID</code>)</strong> eliminated 100% of official GMS background crashes (<strong>0/18 crashes</strong> vs. <strong>6/15</strong> official <code>gms.persistent</code> <code>NoClassDefFoundError: Lemxs;</code> crashes on Arm B1), rendered <strong>12/15 (80.0%)</strong> GMS UIs cleanly, and visually isolated the exact 2 remaining ROM wiring items: <strong><code>G1</code></strong> (microG restricted package signature — gates LinkedIn Google Sign-In &amp; YouTube via <code>SERVICE_INVALID</code>) and <strong><code>G2</code></strong> (BMS <code>GetApplicationInfo</code> visibility for <code>com.google.android.gms</code>), while confirming agreed Widevine/Certification exclusions (Netflix explicit <em>"not compatible"</em>; Disney+ UI clean via <code>RC-23</code>).
                 </p>
               </div>
+            </div>
+
+            <div class="mini-card" style="padding:0.85rem; margin-bottom:1.1rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <span class="badge oh" data-i18n="ch8.gmsImgBadge">Phase-2B Customer GMS A/B Ground-Truth Visual Proof (OP8T Arm B1 vs. OP6T Arm B2)</span>
+                <a href="media/phase2b-gms-ab-contact-sheet.jpg" target="_blank" rel="noopener" style="font-size:0.78rem; color:var(--bridge); text-decoration:none; font-weight:600;" data-i18n="ch8.imgOpen">Open Full Image ↗</a>
+              </div>
+              <a href="media/phase2b-gms-ab-contact-sheet.jpg" target="_blank" rel="noopener" style="display:block;">
+                <img src="media/phase2b-gms-ab-contact-sheet.jpg" alt="Phase-2B Customer GMS A/B side-by-side proof: WeChat eng vs True Board ID flip, LinkedIn Official GMS vs Stock microG SERVICE_INVALID, YouTube live feed, Netflix Widevine exclusion, and microG 0.3.17 running Maps, Spotify, Discord, WhatsApp, Disney+ with 0 crashes" style="width:100%; max-height:420px; object-fit:cover; object-position:top; border-radius:8px; border:1px solid var(--border); display:block;">
+              </a>
+              <p style="margin:0.45rem 0 0; font-size:0.78rem; color:var(--muted);" data-i18n="ch8.gmsImgCap">
+                Top row: Controlled A/B deltas — WeChat dead under eng props → live Blue-Marble Earth under True Board ID; LinkedIn [Continue with Google] present on Official GMS vs. hidden by G1 SERVICE_INVALID on stock microG; YouTube live feed on Arm B1; Netflix explicit "not compatible" Widevine boundary on Arm B2. Bottom row: Arm B2 microG 0.3.17 running Maps, Spotify, Discord, WhatsApp, and Disney+ with 0 crashes.
+              </p>
             </div>
 
             <div style="overflow-x:auto;">
@@ -694,18 +707,18 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>Phase 1</strong><br><span class="badge android" data-i18n="ch8.s2P1Status">Audit Complete</span></td>
-                    <td data-i18n-html="ch8.s2P1Desc"><strong>Full-Corpus Static Dependency BOM (983 APKs in 149s):</strong> Pinpointed <code>libcamera2ndk.so</code> as the sole high-leverage missing NDK library (<strong>22 apps</strong>; <code>libneuralnetworks.so</code>=1, <code>libamidi.so</code>=0, <code>32-bit-only</code>=2, <code>PairIP</code>=233, <code>≥8-split</code> XAPKs=113). Pre-close <code>libcamera2ndk.so</code> &amp; <code>RC-20</code> multi-split BMS before overnight sweeps.</td>
-                    <td data-i18n="ch8.s2P1Gate">0 unaddressed NDK DT_NEEDED; BMS install ≥ 99.8%</td>
+                    <td><strong>Phase 1</strong><br><span class="badge android" data-i18n="ch8.s2P1Status">100% Closed (Wave 7)</span></td>
+                    <td data-i18n-html="ch8.s2P1Desc"><strong>Full-Corpus Static Dependency BOM (983 APKs in 149s) + NDK Closure:</strong> Pinpointed <code>libcamera2ndk.so</code> (<strong>22 apps</strong>) as the sole high-leverage missing NDK library and <strong>closed it in Wave 7</strong> with zero-stub SA 3008 backing (<code>70</code> syms, API-37 NDK <strong>98.1%</strong>; remaining <code>libneuralnetworks.so</code>=1 optional, <code>libamidi.so</code>=0, <code>32-bit-only</code>=2).</td>
+                    <td data-i18n="ch8.s2P1Gate">0 unaddressed NDK DT_NEEDED (DONE); BMS install ≥ 99.8%</td>
                   </tr>
                   <tr>
-                    <td><strong>Phase 2</strong><br><span class="badge android" data-i18n="ch8.s2P2Status">Arm A Done · 25/30</span></td>
-                    <td data-i18n-html="ch8.s2P2Desc"><strong>A/B Paired Multi-Board L4 Sweeps:</strong> <strong>Arm A CN 30-App Baseline Complete</strong> — <strong>25/30 (83.3%)</strong> crash-free live UI (<strong>27/30 = 90.0%</strong> rendered UI, <strong>0%</strong> PairIP vs. 35% on HK1000 sideloads, 0 <code>RC-05</code> freezes; Alipay CN/HK, Taobao, Douyin, Kwai, Bilibili, Didi, Xiaohongshu, WPS, Mi Home, Amap, iQIYI, WeTV, Youku, CapCut live; <a href="media/stage2-cn-ab-baseline-contact-sheet.jpg" target="_blank" rel="noopener">view 20-app CN proof ↗</a>) and isolated 5 actionable long-tail RCs (<code>RC-31</code> <code>liboh_kit_avcodec</code>, <code>RC-32</code> <code>liboh_media_bridge</code>, <code>RC-33</code> <code>BluetoothAdapter</code> null, <code>RC-34</code> <code>GCloudCore</code>, <code>RC-35</code> WeChat). Next: Arm B <code>microG + True Board ID</code> A/B &amp; full 1,000-app overnight L4.</td>
-                    <td data-i18n="ch8.s2P2Gate">Full deduplicated failure ledger (Platform vs. GMS vs. Exclusions)</td>
+                    <td><strong>Phase 2</strong><br><span class="badge android" data-i18n="ch8.s2P2Status">2A 30/30 · 2B Done</span></td>
+                    <td data-i18n-html="ch8.s2P2Desc"><strong>A/B Paired Dual-Board Validation Complete:</strong> <strong>Phase 2A (Arm A CN-30)</strong> hit <strong>30/30 (100.0%)</strong> live crash-free UI after Wave-7 + True Board ID (WeChat flipped live!). <strong>Phase 2B (Arm B 18-App GMS A/B)</strong> proved <strong>0/18 crashes</strong> on <code>microG 0.3.17 + True Board ID</code> (vs. 6/18 official GMS crashes), verified Widevine exclusion on Netflix/Disney+, and pinpointed <code>G1</code> (microG sig) &amp; <code>G2</code> (BMS query) as the exact next ROM wiring steps before the overnight 300–1,000-app L4 sweep.</td>
+                    <td data-i18n="ch8.s2P2Gate">Full deduplicated failure ledger (Platform vs. GMS vs. Exclusions) — DONE</td>
                   </tr>
                   <tr>
                     <td><strong>Phase 3</strong><br><span class="badge oh" data-i18n="ch8.s2P3Status">Tail Burndown</span></td>
-                    <td data-i18n-html="ch8.s2P3Desc"><strong>Iterative Long-Tail Closure &amp; Production Parity:</strong> Close Mesa <code>RC-22/29</code>, OH AVCodec/media &amp; loader tail bugs, remaining blocking services, <strong>SELinux Enforcing</strong> + non-root user-build parity (anti-tamper/packers), and microG delta. Ratchet every fix into L2 probes + L3 regression.</td>
+                    <td data-i18n-html="ch8.s2P3Desc"><strong>Iterative Long-Tail Closure &amp; Production Parity:</strong> Wire <code>G1</code>/<code>G2</code> microG ROM integration + mandatory <strong>True Board ID</strong>, close Mesa <code>RC-22/29</code> (NV12 preview) &amp; KakaoTalk P2, align <strong>SELinux Enforcing</strong> + non-root user-build parity, and run overnight 300–1,000-app dual-track L4 sweeps. Ratchet every fix into L1/L2 probes.</td>
                     <td data-i18n="ch8.s2P3Gate">Arm A ≥ 99.0% &amp; Arm B (excl. Cert/Widevine) ≥ 99.0%; 0 faultlogs</td>
                   </tr>
                   <tr>
