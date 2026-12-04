@@ -1056,7 +1056,7 @@
         </svg>`
     },
     gms: {
-      explain: "Over the same OS security floor (distinct OH UID + attested SocketBinder + real permission levels), Westlake cleanly separates two Play Services tracks matched to hardware: Track 1 (default for native uncertified OH boards like DAYU200/D600, proven in PR #188 & Huawei -hw/GBox) runs shared-process Apache 2.0 microG—immune to Google uncertified_status=3, zero GSF registration, optionally paired with Aurora/Companion or user-installed Play Store. Track 2 (GrapheneOS-style Sandboxed Official Play) works out of the box with uncertified_status=1 and zero GSF registration on previously Google-certified Android phones flashed with OH (verified on OnePlus 6 / Nord N30 / 8T via honest OEM ro.product.* identity), while native OH boards hit uncertified_status=3. Neither track spoofs Play Integrity DEVICE/STRONG.",
+      explain: "Over the same OS security floor (distinct OH UID + attested OH IPC/SocketBinder + real permission levels), Westlake cleanly separates two Play Services tracks matched to hardware: Track 1 (default for native uncertified OH boards and customer GMS deployment via microG + true board ID) runs shared-process Apache 2.0 microG—immune to Google uncertified_status=3, zero GSF registration, delivering Sign-In/OAuth, FCM, Maps, Location, Ads, and Firebase for standard GMS apps. Track 2 (GrapheneOS-style Sandboxed Official Play) runs unmodified GMS + Play Store on previously Google-certified Android phones flashed with OH (verified on OnePlus 6 / Nord N30 / 8T via honest OEM ro.product.* true board identity). Neither track spoofs strict Google Play Certification / Play Integrity DEVICE/STRONG attestation or Widevine DRM playback—both are explicitly bounded exclusions while non-crashing MediaDrm queries (RC-23) keep app UIs working cleanly.",
       svg: `
         <svg viewBox="0 0 640 225" role="img" aria-label="Play Services Hosting Tracks: microG vs GrapheneOS Sandboxed Play">
           <rect x="18" y="158" width="604" height="52" rx="10" fill="var(--bridge-soft)" stroke="var(--bridge)" stroke-width="1.8"/>
@@ -1171,28 +1171,28 @@
      ------------------------------------------------------------------------ */
   const PYR_DATA = {
     "1": {
-      badge: `<span class="badge kernel">Layer 1 · Build-Time CI (0s Device Time)</span>`,
-      title: "Static ABI Proofs + 10,000-APK Offline Scanner",
-      desc: "Runs on every commit in seconds before touching a phone. Verifies all AOSP NDK .map.txt exports and dual-header struct/_SC_* parity against OH 6.1/7.0, runs OH host symbol + behavioral wire probes, and extends westlake-harness scanner.py across the corpus (checking DT_NEEDED, symbol versions, 4KB/16KB alignment, TLS, RELR/APS2, and 32-bit-only status) without booting a single app.",
-      catches: "Missing symbols, struct offset drift, wrong @LIBC_xx versions, OH 7.0 C++ symbol breaks, 32-bit exclusions."
+      badge: `<span class="badge kernel">Layer 1 · Build-Time CI &amp; Wire Contracts (0s App Boot)</span>`,
+      title: "Static ABI BOM (983 APKs in 149s) + OH Behavioral Wire Probes",
+      desc: "Runs before touching an app: verifies API 37 NDK exports (96.6% = 4,426/4,581 after landing libOpenMAXAL.so), runs oh_wire_contract.py (8/8 liveness + 7/7 behavioral PASS on OP8T & OP6T), and scans 100% of the corpus for DT_NEEDED, symbol gaps (pinpointing libcamera2ndk.so across 22 apps), 32-bit-only (2/983), multi-split XAPKs (113 ≥8 splits), packers, and PairIP (23.7%).",
+      catches: "Missing NDK libraries/symbols, struct offset drift, OH 7.0 C++ symbol breaks, foreground deadline regressions, 32-bit exclusions."
     },
     "2": {
-      badge: `<span class="badge bridge">Layer 2 · Upstream Conformance & Security Suites</span>`,
-      title: "AOSP bionic-unit-tests · ART · dEQP · Targeted CTS · Red-Team",
-      desc: "Replaces app-by-app whack-a-mole with Google's and Khronos's own exhaustive specification tests: ordered by cost-per-finding: dEQP APK & libcore/Conscrypt TLS tests first, then a curated shared-lib AOSP bionic-unit-tests subset in the Android domain, automated ADR-0012 negative security tests, and selective CTS modules once an instrumentation runner is scoped.",
-      catches: "Concurrency races, signal-handler deadlocks, FD/sync-fence leaks, TLS hostname errors, sandbox/permission bypasses."
+      badge: `<span class="badge bridge">Layer 2 · White-Box Contracts, dEQP &amp; Security (109/109 PASS)</span>`,
+      title: "16/16 OH 7.0 Probe Suites · Khronos dEQP · ADR-0012 Security",
+      desc: "Certified 100% green on BOTH OP8T and OP6T: all 16 OH 7.0 suites in probes/suite.json = 109/109 PASS (0 FAIL, including gl-contracts, media-contracts 9/9, framework-contracts 25+8/33, provider-manifest remote=0, signin-layout, wms-contracts, bionic/libcore/api37), host security_audit.py 6/6 (p0_failed=0) + security-isolation 10/10, and Khronos dEQP-EGL 25/25 Pass with 0 exit crashes.",
+      catches: "BufferQueue deadlocks, AVCodec/EGL regressions, :remote provider leaks, KeyCharacterMap/JobScheduler/VpnService breaks, sandbox/permission leaks."
     },
     "3": {
-      badge: `<span class="badge android">Layer 3 · Cluster-Derived Fast-Gate Reference Apps</span>`,
-      title: "1–2 Demanding Apps Per Major Engine (>85% of Store Ecosystem)",
-      desc: "Sized from measured HK1000 failure clusters (UI engines, Google sign-in, outside payment kits, PairIP, libDexHelper packers, Meta/Alipay loaders, MS Office) and paired with Layer 4 HK1000 matrix-ordered function journeys (device/journey.py) as the primary product compatibility metric.",
-      catches: "Real-world cross-layer integration issues (audio pull timing, IME focus, Superpack dynamic unpacking, Play install flows)."
+      badge: `<span class="badge android">Layer 3 · Cluster Fast Gate &amp; Unseen Blind Holdouts</span>`,
+      title: "Cluster-Derived Regression + 2 Consecutive Blind Holdouts (40 Apps)",
+      desc: "Pairs fixed cluster & flagship regression apps (Taobao, AlipayHK, Roblox, Discord, Word, Gmail, Twitch, iQIYI, Duolingo, Flightradar24) with zero-overlap random Blind Holdout draws. Two consecutive blind holdouts (40 completely unseen apps) achieved 87.1% (27/31) policy-clean working with 0 new P0 platform root causes, 0/40 LIFECYCLE_TIMEOUT freezes, and 0/40 GMS libsensor aborts.",
+      catches: "Cross-layer integration regressions, overfitting to fixed app lists, hidden background CPU runaway (H6), kill/restore (H3) failures."
     },
     "4": {
-      badge: `<span class="badge oh">Layer 4 · Primary Product Metric & Bug-to-Contract Ratchet</span>`,
-      title: "HK1000 Matrix-Ordered Function Journeys (device/journey.py)",
-      desc: "Automated icon launch → consent → first screen → 2-minute explore → Home/relaunch → crash attribution across Tiers 1–5 compared against a stock Android 15 phone. Crucially, every real failure gets locked into probes/suite.json or Layer 1/2 gates—permanently closing that bug class.",
-      catches: "Cross-component integration gaps (like PRs #191–#207) invisible to unit tests, converted into permanent CI probes."
+      badge: `<span class="badge oh">Layer 4 · Stage-2 ≥ 99% Certification &amp; Bug-to-Contract Ratchet</span>`,
+      title: "Dual-Track Full-Corpus L4 Journeys (CN A/B + HK1000 GMS)",
+      desc: "Automated install → launch → visual audit → explore → Home/CPU → kill/restore across full target corpora (Arm A: Domestic CN A/B control; Arm B: Customer GMS via microG + True Board ID, excluding strict certification & Widevine DRM), paired vs. stock Android 17. Required statistically (300–1,000+ apps) to certify ≥ 99.0% customer SLA with zero developer changes; every fix ratchets into L1/L2.",
+      catches: "0.1%–1% long-tail libraries, Mesa GPU driver crashes, commercial packers/anti-tamper parity, and GMS/microG deltas invisible to small samples."
     }
   };
 

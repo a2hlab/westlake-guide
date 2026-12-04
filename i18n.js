@@ -137,9 +137,44 @@
     "ch8.title": "无需人工扫测百万 APK：契约层 + 真实应用旅程如何验证兼容性？",
     "ch8.cardTitle": "交互式四层验证金字塔（契约门禁 + HK1000 旅程）",
     "ch8.ratchetBtn": "⟳ 演示缺陷到契约棘轮 (Bug Ratchet)",
-    "ch8.l4Badge": "第 4 层 · 主产品指标",
-    "ch8.l4Title": "HK1000 矩阵分级功能旅程 (device/journey.py)",
-    "ch8.l4Sub": "对标原生 Android 15 真机 + 缺陷棘轮回流",
+    "ch8.l4Badge": "第 4 层 · 主产品指标与 ≥ 99% 放行门禁",
+    "ch8.l4Title": "双轨全量 L4 功能旅程（国内 A/B 对照 + HK1000 GMS）",
+    "ch8.l4Sub": "对标原生 Android 17 真机 + 缺陷棘轮永久锁死",
+    "ch8.resTitle": "真机实测认证 · 阶段一收敛计分卡（OH 7.0 · Wave 1–6）",
+    "ch8.resBadge": "双板实测全绿：OP8T & OP6T（L2 109/109 · 0 FAIL）",
+    "ch8.m1k": "L2 白盒契约套件",
+    "ch8.m1s": "OP8T & OP6T 双板均 0 FAIL",
+    "ch8.m2k": "L1 线契约与安全门禁",
+    "ch8.m2s": "p0_failed=0 · 0 半超时冻杀",
+    "ch8.m3k": "Khronos dEQP 与故障日志",
+    "ch8.m3s": "0 GMS / RS / DataShare 退出崩溃",
+    "ch8.m4k": "API 37 NDK 覆盖率",
+    "ch8.m4s": "libOpenMAXAL.so 已落地（Roblox 亮屏）",
+    "ch8.m5k": "连续 2 轮零重叠盲测（40 应用）",
+    "ch8.m5s": "0 新 P0 平台根因 · 0/40 冻杀",
+    "ch8.m6k": "983 包全量静态扫描账本",
+    "ch8.m6s": "libcamera2ndk.so（22 应用）· PairIP 23.7%",
+    "ch8.wBadge": "Wave 1–6 已闭环的核心平台根因",
+    "ch8.imgBadge": "真机实拍验屏证据（Wave 6 · 16 款应用）",
+    "ch8.imgOpen": "查看高清大图 ↗",
+    "ch8.imgCap": "上两行：Wave-6 直接修复与复验（AlipayHK、Roblox、Discord、Farlight、Word、Gmail、短剧、Cash Frenzy）；下两行：Round-5 零重叠随机盲测通过样例（Smule、EOBD、Brain Test 5、愤怒的小鸟、猫咪大战争、Piano Kids、PixAI、HDMI）。",
+    "ch8.s2Title": "阶段二下一阶段计划 · 从 ~87% 收敛冲刺 ≥ 99% 客户确定性",
+    "ch8.s2Badge": "零开发者改包 · 国内 A/B 对照 + 客户 GMS（microG + 真实主板 ID）",
+    "ch8.s2ArmABadge": "Arm A · 国内主流应用 A/B 对照语料",
+    "ch8.s2ArmATitle": "零 GMS / 零 PairIP 的纯运行时真值基线",
+    "ch8.s2ArmBBadge": "Arm B · 客户 GMS 路线（microG + True Board ID）",
+    "ch8.s2ArmBTitle": "客户 GMS 达标口径与明确排除边界",
+    "ch8.s2ThPhase": "阶段二步骤",
+    "ch8.s2ThAction": "核心工程动作",
+    "ch8.s2ThGate": "退出门禁",
+    "ch8.s2P1Status": "静态审计已完成",
+    "ch8.s2P1Gate": "0 未处理 NDK 强依赖；BMS 安装率 ≥ 99.8%",
+    "ch8.s2P2Status": "Arm A 运行中",
+    "ch8.s2P2Gate": "完整去重失败账本（平台 vs GMS vs 排除项）",
+    "ch8.s2P3Status": "长尾清零冲刺",
+    "ch8.s2P3Gate": "Arm A ≥ 99.0% 且 Arm B（剔除认证/Widevine）≥ 99.0%；0 故障日志",
+    "ch8.s2P4Status": "发版治理体系",
+    "ch8.s2P4Gate": "scorecard.py --baseline 零回归",
     "ch8.l3Badge": "第 3 层 · 聚类快速门禁",
     "ch8.l3Title": "按失败聚类筛选的参考应用集",
     "ch8.l3Sub": "覆盖引擎、Google 登录、PairIP、加固壳与自定义加载器",
@@ -187,7 +222,7 @@
   const ZH_HTML = {
     "hero.h1": `如何零虚拟机在 <span class="accent-oh">OpenHarmony</span> 上原生运行<span class="accent-android">未修改的 Android 应用</span>`,
     "hero.lead": `Android 与 OpenHarmony 拥有不同的应用运行时、不同的 C 标准库（<strong>Bionic</strong> 与 <strong>musl</strong>）、不同的 IPC 机制和不同的窗口管理器。但二者运行在相同的 <strong>ARM64 CPU</strong> 与相同的 <strong>Linux 内核</strong>之上。本交互指南将逐字节、逐系统调用、逐渲染帧拆解 Westlake 如何桥接这两套用户态世界。`,
-    "hero.scope": `<strong>架构范围说明：</strong>本指南同时涵盖 Westlake 已落地的运行时底座及收敛后的 <strong>ADR-0014</strong> 目标产品架构：<strong>原生 Bionic 应用进程</strong>（AOSP 17 ART + <code>/system/android/bin/linker64</code> + Bionic 重编的 <code>oh-kit</code> 客户端 + 有界 <code>libmc</code> musl GPU 隔离岛）、原生 OH <code>BMS APP_ANDROID</code> + <code>AppMgr → zygote-x</code> 启动（<strong>ADR-0008 / 0012 / 0014</strong>）、<strong>ADR-0010</strong> 功能+契约验证与 <strong>ADR-0013</strong> Android 16/17 策略。分阶段收敛里程碑（<code>S0</code>–<code>S3</code>）均在文中清晰标注。`,
+    "hero.scope": `<strong>架构与真机认证进展（2026 年 12 月）：</strong>本指南系统解析 Westlake 收敛后的 <strong>ADR-0014</strong> 原生 Bionic 架构（AOSP 17 ART + <code>/system/android/bin/linker64</code> + Bionic <code>oh-kit</code> + 有界 <code>libmc</code> GPU 隔离岛 + 原生 OH <code>BMS APP_ANDROID</code> / <code>zygote-x</code>），并同步公布 <strong>阶段一 OH 7.0 双板实测认证结果</strong>（<code>OP8T</code> 与 <code>OP6T</code>：<strong>L2 16/16 套件 109/109 全绿</strong>、<strong>安全审计 6/6</strong>、<strong>L1 线契约 8/8+7/7</strong>、<strong>dEQP-EGL 25/25</strong>、<strong>API 37 NDK 覆盖率 96.6%</strong>、<strong>连续 40 款盲测 0 新 P0 平台根因</strong>），以及面向 <strong>≥ 99% 零改包确定性</strong> 的<strong>阶段二演进计划</strong>（国内 A/B 对照 + 客户 GMS <code>microG + 真实主板 ID</code>）。`,
     "ch1.intro": `当工程师第一次听说“在 OpenHarmony 上直接运行 Android APK”时，第一反应通常是重型虚拟机或独立 Linux 容器。Westlake 走了第三条路——思路更接近 Linux 上的 <strong>Wine / Proton</strong>，而且更加干净，因为双方的 CPU 指令集（ARM64）与操作系统内核（Linux）本就完全一致。`,
     "ch1.sharedP": `<strong>ARM64 (AArch64) 机器指令</strong>直接在物理 CPU 上执行。<strong>Linux 系统调用</strong>（<code>openat</code>、<code>read</code>、<code>write</code>、<code>mmap</code>、<code>futex</code>、<code>epoll</code>、<code>socket</code>、<code>rt_sigaction</code>）、<strong>文件描述符 (FD)</strong>、<strong><code>errno</code> 错误码 (1–133)</strong>、<strong>DMA-BUF GPU 显存</strong>以及<strong>内核线程</strong>在底层完全一致。`,
     "ch1.bridgedP": `<strong>应用运行时：</strong>ART (DEX 字节码) vs ArkTS。<strong>C/C++ ABI：</strong>Bionic + <code>std::__ndk1</code> vs OH musl + <code>std::__h</code>。<strong>跨进程通信：</strong>Android Binder vs OH IPC/Samgr。<strong>显示与生命周期：</strong>Activity/SurfaceFlinger vs OH AppMgr/SceneSessionManager/RenderService。<strong>系统 API：</strong>Android SDK/NDK vs OH Kits。`,
@@ -220,7 +255,16 @@
     "ch5.intro": `为什么 Westlake 跑 Android 应用不会掉到 5 FPS？因为 <strong>Android 与 OpenHarmony 之间零像素拷贝</strong>。Android 的 <code>ANativeWindow</code>/<code>AHardwareBuffer</code> 与 OH 的 <code>OHNativeWindow</code>/<code>OH_NativeBuffer</code> 本质上都是指向同一块内核 GPU 显存（<code>DMA-BUF</code>）的轻量句柄。Westlake 仅翻译元数据并将 GPU 同步栅栏 FD（SyncFence）直交 OH <code>RenderService</code>。`,
     "ch6.intro": `Android 应用高度依赖 Binder IPC 实现多进程服务、<code>ContentProvider</code>、<code>PendingIntent</code> 及 Google Play 服务调用，而 OpenHarmony 内核并不向应用开放 <code>/dev/binder</code>。Westlake 先通过 <code>AF_UNIX</code> 套接字（<strong>SocketBinder</strong>）验证了完整语义（2,000 次压测 + <code>SCM_RIGHTS</code>），收敛后的 <strong>ADR-0014</strong> 将 <code>libbinder</code> 底层传输直接切到 <strong>OH IPC</strong>（<code>liboh_binder_transport.so</code>），获得内核签发的调用方 UID，并在同一安全底座上同时支撑 <strong>共享 microG</strong> 与 <strong>GrapheneOS 式沙箱化官方 Play</strong>。`,
     "ch7.intro": `工程师常担心：<em>“以后 Android 或 OpenHarmony 一升级，是不是所有应用都要炸？”</em> 点击切换下方双端版本号，看看<strong>双边界隔离</strong>如何把平台升级吸收在 Westlake 内部——以及为什么 OpenHarmony 宿主固件的 C++ 变动其实比 Android 升级冲击更大。`,
-    "ch8.intro": `不需要也不可能靠人工扫测数百万个 APK——Google 自己也不会这么做。百万应用共同建立在<strong>有限的平台契约</strong>之上。ADR-0010 将<strong>构建期静态/ABI 门禁、上游规范套件</strong>与 <strong>HK1000 矩阵分级真实应用旅程</strong>深度融合：真实旅程负责发现跨组件问题并作为产品指标，契约门禁与<strong>缺陷棘轮</strong>负责把每一次修复永久锁死。`,
+    "ch8.intro": `不需要也不可能靠人工扫测数百万个 APK——Google 自己也不会这么做。百万应用共同建立在<strong>有限的平台契约</strong>之上。ADR-0010 将<strong>构建期静态/ABI 门禁、上游规范套件</strong>与 <strong>HK1000 / 国内 A/B 真实应用旅程</strong>深度融合：阶段一先用 L1/L2/L3 与盲测清零共性大 Bug，阶段二再通过全量静态依赖补齐 + 全量 L4 Sweep 冲刺 <strong>≥ 99% 客户确定性</strong>。`,
+    "ch8.resIntro": `经过 <strong>6 轮根因修复（Waves 1–6）</strong> 与 <strong>236+ 款真实应用实测</strong>（<code>OpenHarmony-7.0.0.38</code> <code>mesa-adreno</code>），<code>OP8T</code> 与 <code>OP6T</code> 双板全部 L1/L2 契约门禁已 100% 转绿，且连续两轮共 40 款零重叠随机盲测应用保持 <strong>0 个新 P0 平台根因</strong>。`,
+    "ch8.wList": `<li><strong>RC-01 / RC-02（图形与多媒体）：</strong>修复 BufferQueue 死锁、RGB565 分配、共享 <code>eglTerminate</code>（淘宝首页恢复正常），落地完整 FFmpeg + OH AVCodec 媒体桥接（<code>media-contracts 9/9</code>、多邻国）。</li><li><strong>RC-03 / RC-10 / RC-28 / RC-30（后台与退出零崩溃）：</strong>根除 GMS <code>libsensor.so</code> 循环崩溃、<code>RSRenderServiceConnectHub</code> 与 <code>DataShare</code> 退出析构崩溃，以及 <code>DisplayEventReceiver</code> GC <code>SIGSEGV</code>（Messenger 恢复）。</li><li><strong>RC-05（OH 5 秒 <code>LIFECYCLE_TIMEOUT</code> 冻杀）：</strong>新增独立线程 1800ms 前台看门狗——AlipayHK 从 16s 被杀转为 90.2s 全程存活，Discord 与 Farlight 正常上屏，盲测 <code>0/20</code> 冻杀。</li><li><strong>RC-06b / RC-07 / RC-08 / RC-11 / RC-13：</strong>接通真实 AccessToken 权限校验（飞常准后台 CPU 374%→2%）、SA 3009 音频端口、<code>Activity.recreate()</code>（GitHub）、<code>:remote</code> Provider 隔离（<code>provider-manifest PASS</code>），并基于 <code>libwilhelm.so</code> 落地真实 AOSP-ABI <code>libOpenMAXAL.so</code>（Roblox 完整亮屏）。</li>`,
+    "ch8.s2Why": `<strong>为什么冲刺 ≥ 99% 确定性必须做全量 L4 Sweep：</strong>统计学上，哪怕 40 款盲测 0 失败，在 95% 置信度下也只能证明失败率 <code>≤ 7.2%</code>（且随机小样本会漏掉占比 <code>0.2%–2%</code> 的长尾库，如 Roblox 的 <code>libOpenMAXAL.so</code> 或 22 款应用的 <code>libcamera2ndk.so</code>）。要向客户承诺 <strong>零改包 ≥ 99.0% 正常运行</strong>，必须引入 <strong>300–1,000+ 全量语料</strong>并与原生 Android 基准机配对验证。`,
+    "ch8.s2ArmADesc": `实测国内主流头部应用（微信、支付宝国内/HK、淘宝、小红书、抖音、高德、滴滴、美团、B 站、爱奇艺、WPS、米家等；先跑本地已有 30+ 款，再扩至 Top-100/300）。彻底剔除 Google 生态干扰，直接定位框架、GPU 驱动与商业加固壳差距。`,
+    "ch8.s2ArmBDesc": `面向客户真实 GMS 场景，采用 <strong>microG + 真实主板身份（True Board ID）</strong> 替代 <code>default/eng</code> 调试指纹。明确将 <strong>Google 认证 / 强 Play Integrity 限制应用</strong> 与 <strong>Widevine DRM 加密播放</strong> 划出 99% 达标分母（仍通过 <code>RC-23</code> 保证查询不崩溃），其余全部纳入 <strong>≥ 99.0%</strong> 收口目标。`,
+    "ch8.s2P1Desc": `<strong>全量静态依赖账本（983 包，149s 跑完）：</strong>已精准锁定 <code>libcamera2ndk.so</code> 为全量唯一高优缺失 NDK 库（<strong>22 个应用</strong>；<code>libneuralnetworks.so</code> 仅 1 个、<code>libamidi.so</code> 为 0、纯 32 位仅 2 个、<code>PairIP</code> 233 个、<code>≥8</code> Split XAPK 113 个）。在过夜全量前优先补齐 <code>libcamera2ndk.so</code> 与 <code>RC-20</code> 多 Split BMS 安装器。`,
+    "ch8.s2P2Desc": `<strong>双板并行 A/B 全量 L4 Sweep：</strong>先跑 Arm A（国内 30→300 基线），再做受控 GMS A/B 对照（<code>microG + True Board ID</code> vs 基线），随后过夜跑满 1,000 包全量并对标原生 Android 17。`,
+    "ch8.s2P3Desc": `<strong>多轮长尾清零与生产态对齐：</strong>收口 Mesa <code>RC-22/29</code>、OH AVCodec/媒体与加载器长尾缺陷、剩余阻断服务、<strong>SELinux Enforcing</strong> + 非 Root 生产态环境一致性（防加固壳误杀）及 microG 差量；每个修复强制沉淀为 L2 探针与 L3 回归用例。`,
+    "ch8.s2P4Desc": `<strong>三级发版治理体系：</strong>PR 门禁（~5 分钟 L1+L2+安全+dEQP）· 每日构建（~30 分钟静态 Diff + 双轨 Top-100 + 盲测 30）· 客户 RC/GA 发版（强制过夜全量 L4 ≥ 99.0% + Top-50 登录后 E2E）。`,
     "vid.hint": `<strong>交互提示：</strong>随时点击视频右上角的场景控制按钮——或直接点击画面里的架构节点——即可实时切换 ABI 内存布局、注入 <code>dlopen()</code> 信号死锁、单步推进零拷贝 GPU 交换链、演示 <code>SocketBinder</code> 与双端版本升级。`
   };
 
@@ -381,7 +425,7 @@
       rpc: "Westlake 先在 AF_UNIX 上通过 SocketBinder 验证了跨应用 Binder 完整语义（oneway 保序、回调线程、F_SEAL_SHRINK memfd + SCM_RIGHTS、2,000 次压测）。在 ADR-0014 收敛方案中，libbinder 传输层（IPCThreadState/ProcessState）直接替换为基于 Bionic oh-kit 的 OH IPC（liboh_binder_transport.so），无需 /dev/binder 即获得内核签发的 IPCSkeleton::GetCallingUid()。",
       secondary: "Play 服务或 Chromium 等应用声明了多个进程（如 :persistent、:phoenix 或 isolatedProcess=\"true\"）。遵循 ADR-0008 与 ADR-0014，辅助与隔离进程直接由 OH AppMgr 登记并经常驻 zygote-x 孵化托管（主 UI 退出后 :phoenix 等辅助进程可按 Android 语义存活，仅在强行停止或卸载时统一清理）。",
       install: "Play 商店 / Aurora 全程保持非特权态！将 APK 分包写入 PackageInstaller 会话并在确认前关闭写 FD 后，交由补丁版 OH BMS（bm install -p → libapk_installer.so）校验真实 APK v2/v3 签名链，逐字节原样复制 base.apk（零 .so 重写、零宿主 HAP 克隆），原生登记为 BundleType::APP_ANDROID 并立刻出现在 OH 桌面。",
-      gms: "在统一安全底座（独立 OH UID + 鉴权 SocketBinder + 真实权限分级）之上，Westlake 按硬件类别划分两条 Play 服务路线：轨道 1（原生未认证 OH 硬件如 DAYU200/D600 的默认方案，已由 PR #188 与华为 -hw/GBox 验证）采用共享进程 microG（Apache 2.0，免疫 uncertified_status=3、零 GSF 注册，可配 Aurora/Companion 或用户自行安装的 Play 商店）；轨道 2（GrapheneOS 式沙箱化官方 Play）在刷入 OH 的原认证安卓手机上（已在 OnePlus 6 / Nord N30 / 8T 上实测，通过真实 OEM ro.product.* 身份直接获得 uncertified_status=1，无需手工 GSF 注册）开箱可用，而在原生未认证 OH 板卡上仍会触发 status=3。两条路线均不伪造 Play Integrity DEVICE/STRONG。"
+      gms: "在统一安全底座（独立 OH UID + 鉴权 OH IPC/SocketBinder + 真实权限分级）之上，Westlake 按硬件与客户场景划分两条 Play 服务路线：轨道 1（原生 OH 板卡与客户 GMS 主推路线：共享进程 Apache 2.0 microG + 真实主板身份 True Board ID，免疫 uncertified_status=3、零 GSF 手工注册，覆盖登录/OAuth、FCM 推送、地图、定位、广告与 Firebase 等常规 GMS 能力）；轨道 2（GrapheneOS 式沙箱化官方 Play）可在刷入 OH 的原认证安卓手机上（OnePlus 6/N30/8T）通过真实 OEM ro.product.* 身份运行未修改官方 GMS。两条路线均明确不伪造强 Google Play Certification / Play Integrity 硬件证明，也不含 Widevine DRM 播放（已通过 RC-23 保证 MediaDrm 查询不崩溃）。"
     },
     upgrade: {
       a17Badge: "Android 侧：收敛至 AOSP 17 r1 (Soong)",
@@ -399,28 +443,28 @@
     },
     pyramid: {
       "1": {
-        badge: `<span class="badge kernel">第 1 层 · 构建期 CI（0 秒真机耗时）</span>`,
-        title: "静态 ABI 证明 + OH 行为探针 + 扩展 scanner.py 扫描器",
-        desc: "每次提交数秒内完成：解析全部 AOSP NDK .map.txt 与双头文件结构体/_SC_* 常量对齐矩阵；在每次 OH 固件更新时执行符号与前台/窗口行为线契约探针；并扩展 westlake-harness 的 scanner.py 扫描全量语料（检查 16 KB p_align、DF_STATIC_TLS、32 位独占、minSdk/targetSdk 与排除类占比）。",
-        catches: "缺失符号、结构体偏移漂移、错误 @LIBC 版本、OH 7.0 C++ 符号移除与超时回归、32 位独占排除。"
+        badge: `<span class="badge kernel">第 1 层 · 构建期 CI 与宿主线契约（0 秒应用冷启）</span>`,
+        title: "983 包静态依赖账本（149 秒）+ OH 行为线契约探针",
+        desc: "在启动单个应用前即可全量体检：核验 API 37 NDK 覆盖率（落地 libOpenMAXAL.so 后达 96.6% = 4,426/4,581）、运行 oh_wire_contract.py（OP8T & OP6T 双板 8/8 存活 + 7/7 行为全绿），并静态扫穿全部 983 个语料包——精准锁定唯一高优缺失 NDK 库 libcamera2ndk.so（22 应用）、32 位独占（仅 2/983）、高 Split XAPK（113 个）、加固壳与 PairIP（23.7%）。",
+        catches: "缺失 NDK 库/符号、结构体偏移漂移、OH 7.0 C++ 符号移除与前台超时回归、32 位独占排除。"
       },
       "2": {
-        badge: `<span class="badge bridge">第 2 层 · 上游规范与安全套件（按性价比排序）</span>`,
-        title: "dEQP · libcore · 精选 bionic-unit-tests · ADR-0012 安全红队 · 定向 CTS",
-        desc: "按每投入发现缺陷效率排序：先在 Mali (D600) 与 Mesa (OnePlus 6) 上跑通 APK 形态的 Khronos dEQP 与 libcore/Conscrypt TLS 套件；随后在 Android 域内以共享库形式运行精选 AOSP bionic-unit-tests（附明确设计排除清单）与 ADR-0012 安全负例测试；待 Instrumentation 运行器落地后再按需引入定向 CTS 模块。",
-        catches: "并发竞态、信号锁死锁、FD/栅栏泄漏、TLS 主机名校验缺陷、沙箱/提权绕过漏洞。"
+        badge: `<span class="badge bridge">第 2 层 · 白盒契约、dEQP 与安全套件（109/109 全绿）</span>`,
+        title: "16/16 OH 7.0 探针套件 · Khronos dEQP · ADR-0012 安全红队",
+        desc: "已在 OP8T 与 OP6T 双板 100% 通过：probes/suite.json 全部 16 套 OH 7.0 白盒探针 109/109 PASS（0 FAIL，含 gl-contracts、media-contracts 9/9、framework-contracts 25+8/33、provider-manifest remote=0、signin-layout、wms-contracts、bionic/libcore/api37），宿主 security_audit.py 6/6（p0_failed=0）+ security-isolation 10/10，以及 Khronos dEQP-EGL 25/25 通过且 0 退出崩溃。",
+        catches: "BufferQueue 死锁、AVCodec/EGL 退化、:remote Provider 越界、KeyCharacterMap/JobScheduler/VPN 缺陷与沙箱隔离漏洞。"
       },
       "3": {
-        badge: `<span class="badge android">第 3 层 · 聚类驱动快速门禁参考集</span>`,
-        title: "覆盖每个 HK1000 真实失败聚类的每构建快速门禁",
-        desc: "摒弃拍脑袋的固定应用数量，直接依据 app_matrix.py 统计的 HK1000 活跃聚类抽样（UI 引擎、Google 登录、外部支付、PairIP、libDexHelper 加固壳、Meta/支付宝自定义加载器、MS Office、相机/视频），在 Mali 与 Mesa 双 GPU 栈上做部署前快速防回归门禁。",
-        catches: "跨层集成回归（音频拉取时序、输入法焦点、自定义加载器解包、商店安装链路）。"
+        badge: `<span class="badge android">第 3 层 · 聚类快速门禁与零重叠盲测</span>`,
+        title: "核心聚类回归 + 连续 2 轮盲测（40 款全新应用）",
+        desc: "将高价值回归集（淘宝、AlipayHK、Roblox、Discord、Word、Gmail、Twitch、爱奇艺、多邻国、飞常准）与零重叠随机盲测结合。连续两轮共 40 款全新应用实现 87.1%（27/31）策略干净可用率，保持 0 新 P0 平台根因、0/40 LIFECYCLE_TIMEOUT 冻杀、0/40 GMS libsensor 崩溃。",
+        catches: "跨层集成回归、对固定回归集过拟合、后台 CPU 失控（H6）与强杀恢复（H3）退化。"
       },
       "4": {
-        badge: `<span class="badge oh">第 4 层 · 主产品指标与缺陷棘轮</span>`,
-        title: "HK1000 矩阵分级功能旅程 (device/journey.py) + 永久棘轮",
-        desc: "按难度分级（Tier 1–5）自动执行“桌面图标启动 → 同意协议 → 首屏 → 两分钟探索 → 退回桌面再切回 → 崩溃归因”，并与原生 Android 15 参考机逐项对标。每次真实应用失败在修复后，必须向 probes/suite.json 或第 1/2 层追加永久契约探针（Bug Ratchet），永久关闭整类故障。",
-        catches: "PR #191–#207 这类单元测试看不见的跨组件集成缺陷，并将其固化为永久自动防线。"
+        badge: `<span class="badge oh">第 4 层 · 阶段二 ≥ 99% 客户放行门禁与缺陷棘轮</span>`,
+        title: "双轨全量 L4 功能旅程（国内 A/B 对照 + HK1000 GMS）",
+        desc: "在全量目标语料上自动执行“安装 → 启动 → 视觉验屏 → 探索 → 后台 CPU → 强杀恢复”，分为 Arm A（国内零 GMS A/B 对照）与 Arm B（客户 GMS microG + 真实主板 ID，剔除强认证与 Widevine DRM）并与原生 Android 17 逐项配对。这是统计学证明 ≥ 99.0% 零改包确定性的必经之路，且每次修复强制沉淀回第 1/2 层。",
+        catches: "占比 0.1%–1% 的长尾库、Mesa 驱动偶发崩溃、商业加固壳环境一致性以及小样本撞不到的 GMS/microG 差量。"
       }
     },
     ratchetSeq: [
