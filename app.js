@@ -1179,12 +1179,12 @@
       catches: "Missing NDK libraries/symbols, struct offset drift, OH 7.0 C++ symbol removals, AMS 5s foreground deadline regressions, 32-bit exclusions."
     },
     "2": {
-      badge: `<span class="badge bridge">Layer 2 · White-Box Contracts, dEQP &amp; Security (109/109 PASS)</span>`,
+      badge: `<span class="badge bridge">Layer 2 · White-Box Contracts, dEQP &amp; Security (131/131 PASS)</span>`,
       title: "16/16 OH 7.0 Probe Suites · Khronos dEQP · ADR-0012 Security (<3 min/board)",
-      desc: "Certified 100% green on BOTH OP8T and OP6T: all 16 OH 7.0 suites in probes/suite.json = 109/109 PASS (0 FAIL, including gl-contracts, media-contracts 9/9 HW H.264/AAC decode, framework-contracts 25+8/33, provider-manifest remote=0, signin-layout, wms-contracts, bionic/libcore/icu/compat/api37), host security_audit.py 6/6 (p0_failed=0) + security-isolation 10/10, and Khronos dEQP-EGL 25/25 Pass with 0 exit crashes.",
+      desc: "Certified 100% green across both tracks: all 16 OH 7.0 suites in probes/suite.json expanded from 109 → 131/131 PASS (0 FAIL, incl. framework-contracts 42/42 [RC-57, RC-59/60, RC-62 v2, RC-63 NSD, RC-65 nativeService], media-contracts 14/14 [RC-58, RC-61 zero-xrun AAudio, RC-64 OGG seek], wms-contracts 14/14, security-isolation 14/14, bionic/libcore/icu/compat/api37), host security_audit.py 7/7 (p0_failed=0), and Khronos dEQP-EGL 25/25 Pass with 0 exit crashes.",
       why: "Multiplicative fault isolation & instant regression wall—directly executes real Android contracts inside an APP_ANDROID process and catches subtle build/ABI regressions in <3 min with exact line-level diagnosis.",
       blindspot: "Only tests contracts we explicitly thought to write; real apps combine complex SDKs, obfuscation, and timing quirks → handed to Layer 3.",
-      catches: "BufferQueue deadlocks, AVCodec/MediaCodec/EGL regressions, :remote provider leaks, KeyCharacterMap/JobScheduler/VpnService breaks, sandbox/permission leaks."
+      catches: "BufferQueue deadlocks, AVCodec/MediaCodec/EGL/FFmpeg/AAudio regressions, NSD/Search/StatusBar/nativeService breaks, :remote provider leaks, and sandbox/permission leaks."
     },
     "3": {
       badge: `<span class="badge android">Layer 3 · Cluster Fast Gate &amp; Unseen Blind Holdouts (~15–30 min)</span>`,
@@ -1195,12 +1195,12 @@
       catches: "Cross-layer integration regressions, overfitting to fixed app lists, hidden background CPU runaway (H6), kill/restore (H3) failures."
     },
     "4": {
-      badge: `<span class="badge oh">Layer 4 · Stage-2 ≥ 99% Certification &amp; Bug-to-Contract Ratchet (Overnight)</span>`,
-      title: "Dual-Track Full-Corpus L4 Journeys (CN A/B + Customer GMS) Paired vs. Android 17",
-      desc: "Automated install → launch → visual frame audit → explore → Home/CPU (H6) → kill/restore (H3) → zero faultlog across 300–1,000+ target APKs: Arm A (Domestic CN zero-GMS/zero-PairIP control) and Arm B (Customer GMS via microG + True Board ID, excluding strict Play Certification & Widevine DRM), paired 1:1 against stock Android 17. Every newly discovered defect ratchets permanently back into L1/L2.",
-      why: "Mathematical ≥ 99% SLA proof—by the binomial Rule of Three, N=300 bounds unseen failure rate to ≤ 1.0% and N=1,000 bounds it to ≤ 0.3% (95% CI), while the ratchet makes solved defect classes permanently non-regressing.",
+      badge: `<span class="badge oh">Layer 4 · Dual-Track L4 Scale-Up (650/Track Done · 982 Wave-C Live)</span>`,
+      title: "Dual-Track Full-Corpus L4 Journeys (Official GMS + microG 0.3.17) + Ratchet",
+      desc: "Automated install → launch → visual frame audit → explore → Home/CPU (H6) → kill/restore (H3) → zero faultlog across 650 completed commercial apps per track (Wave-A 300 + Wave-B 350, with 332-app Wave-C actively running toward 982) on Arm B1 (OnePlus 8T Official GMS) and Arm B2 (OnePlus 6T/6 microG 0.3.17) under honest True Board ID, plus Domestic CN-30 (30/30). Every newly discovered platform defect ratchets permanently into L1/L2 (109 → 131 probes).",
+      why: "Mathematical SLA proof & ratchet convergence—Wave-A (300) closed broad system gaps, Wave-B (350 unseen) surfaced only 4 new generic RCs (RC-62..RC-65), and Wave-C opened at 95.6%–100% eligible while cleanly bounding external Play Integrity/RASP/Widevine/host-Mesa ceilings.",
       blindspot: "Too heavy for every PR and still paired with Top-50 post-login E2E sampling for deep account-gated journeys → governed by 3-tier PR / Nightly / GA release cadence.",
-      catches: "0.1%–1% long-tail libraries, Mesa GPU driver edge crashes, commercial packers/anti-tamper parity, and GMS/microG deltas invisible to small samples."
+      catches: "0.1%–1% long-tail libraries, Mesa GPU driver edge crashes, commercial packers/anti-tamper boundaries, and Official GMS vs. microG 0.3.17 deltas invisible to small samples."
     }
   };
 
